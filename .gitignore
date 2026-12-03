@@ -1,1 +1,9 @@
 */settings.local.json
+# secrets
+.env
+.env.*
+!.env.example
+*.env
+
+# node
+node_modules/

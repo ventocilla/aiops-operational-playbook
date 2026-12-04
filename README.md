@@ -1,4 +1,6 @@
-# Catálogo de prompts
+# Playbook de IA Operacional (Aegis)
+
+Este repositório é o **Playbook de IA Operacional** da Aegis, empresa fictícia do capstone da pós-graduação: uma biblioteca de prompts parametrizáveis, versionados e tratados como código. Os prompts ficam em [`devops/`](./devops/), e cada pasta de prompt traz o `prompt.md`, o `README.md` e uma pasta `evidencias/` com as entradas, as execuções e a curadoria. Os corpos dos prompts estão em inglês, como foram validados; o motivo está registrado em cada `README.md`.
 
 Coleção de prompts em Markdown organizados por categoria/área de domínio. Cada prompt vive em sua própria pasta, contendo o arquivo `prompt.md` (texto puro, pronto para copiar e colar) e um `README.md` com metadados, variáveis e exemplos de uso.
 

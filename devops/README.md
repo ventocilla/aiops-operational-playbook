@@ -1,6 +1,6 @@
 # DevOps
 
-Prompts voltados a **infraestrutura, automação e operação** de sistemas: pipelines de CI/CD, containers, orquestração, provisionamento, observabilidade, confiabilidade e segurança operacional.
+Prompts voltados a **infraestrutura, automação e operação** de sistemas: pipelines de CI/CD, containers, orquestração, provisionamento, observabilidade, confiabilidade, segurança operacional e plataformas de dados e mensageria.
 
 ## Escopo
 
@@ -13,6 +13,7 @@ Entram aqui prompts relacionados a:
 - Observabilidade (logs, métricas, tracing, alertas, dashboards).
 - Confiabilidade, SRE, postmortems e análise de incidentes.
 - Segurança operacional (hardening, secrets, políticas de acesso).
+- Arquitetura e migração de plataformas de dados e mensageria (filas, backpressure, pipelines em lote ou em tempo real).
 
 ## Fora de escopo
 

@@ -25,6 +25,8 @@ Regras:
 
 A separação `prompt.md` × `README.md` continua intencional — `prompt.md` carrega o texto + metadados consumíveis por ferramentas; `README.md` adiciona a camada humana (objetivo, quando usar, exemplo, limitações) acima do mesmo frontmatter.
 
+Além desses dois arquivos, a pasta do prompt pode conter `promptfooconfig.yaml` (testes do prompt) e `evidencias/` (`inputs/`, `runs/`, `curation.md` e, quando existir, `meta-prompt.md`). São evidência e teste, não parte do prompt: o corpo do `prompt.md` continua autocontido e não os referencia.
+
 ## Ao adicionar um novo prompt
 
 Use o slash command [`/catalogar`](./.claude/commands/catalogar.md) sempre que possível — ele cuida da análise, classificação de categoria, geração do frontmatter e atualização dos 4 arquivos de documentação sob aprovação humana, sem fazer commit. Caso opte por fazer manualmente, siga as regras abaixo:
@@ -33,11 +35,13 @@ Use o slash command [`/catalogar`](./.claude/commands/catalogar.md) sempre que p
 2. Se criar categoria nova, adicionar um `README.md` na raiz da categoria explicando o escopo dela.
 3. Nomear a pasta do prompt descrevendo o *resultado*, não a técnica (ex.: `revisar-pr` é melhor que `prompt-chain-of-thought`).
 4. Manter o **texto do prompt** autocontido — não referenciar o `README.md` nem outros arquivos do repo, pois o prompt será extraído do contexto. Essa regra se aplica ao corpo do prompt; o frontmatter é parte da estrutura e não viola a autocontenção.
+5. Quando a tarefa for uma cadeia de prompts (a saída de um elo é a entrada do próximo), criar uma pasta por elo, com prefixo numérico que preserva a ordem (ex.: `migracao-forge-01-diagnostico`). O README de cada elo informa a posição na cadeia e qual placeholder recebe a saída do elo anterior.
 
 ## Convenções de conteúdo
 
 - Prompts e documentação em **português (pt-BR)** por padrão, salvo quando o prompt for especificamente voltado a tooling/modelos que exijam inglês — nesse caso, registrar o motivo no `README.md`.
-- Placeholders no corpo do `prompt.md` usar o formato `{{nome_variavel}}` e aparecer listados no campo `inputs` do frontmatter (mesma lista em `prompt.md` e `README.md`).
+- Placeholders no corpo do `prompt.md` usar o formato `{{nome_variavel}}` e aparecer listados no campo `inputs` do frontmatter (mesma lista em `prompt.md` e `README.md`). Nomes em `snake_case`; o mesmo nome vale nas `vars` dos testes do promptfoo.
+- Exceção registrada: o **corpo** dos prompts do playbook permanece em inglês, exatamente como foi validado nas execuções reais (traduzir criaria uma versão não testada). Os valores do frontmatter, os `README.md` e demais documentos ficam em pt-BR, e cada `README.md` registra esse motivo.
 
 ## Frontmatter padrão
 
@@ -61,7 +65,7 @@ Regras:
 
 - **`nome`**: título humano curto, em pt-BR, capitalizado. Não é o slug da pasta.
 - **`descricao`**: uma única linha descrevendo o objetivo; é o texto que aparece no índice das categorias e no índice raiz.
-- **`versao`**: semver `MAJOR.MINOR.PATCH`. Versão inicial de todo prompt é `1.0.0`. Incrementar manualmente ao evoluir.
+- **`versao`**: semver `MAJOR.MINOR.PATCH`. Versão inicial de todo prompt é `1.0.0`. Incrementar manualmente ao evoluir. Renomear, adicionar ou remover um placeholder muda a interface do prompt e exige incremento de MAJOR.
 - **`tags`**: 2 a 5 termos livres em pt-BR. Formato inline `[a, b, c]` até 5 tags; lista expandida (uma por linha) quando tiver 6+.
 - **`inputs`**: lista com um item por placeholder `{{...}}` presente no corpo do prompt. Cada item tem `nome` (sem `{{}}`) e `descricao` (o que a variável representa). Se o prompt não tiver placeholders, usar `inputs: []`.
 

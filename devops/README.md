@@ -22,4 +22,4 @@ Entram aqui prompts relacionados a:
 
 ## Prompts
 
-_Nenhum prompt cadastrado ainda._
+- [triagem-de-pods](./triagem-de-pods/) — Recebe um snapshot do cluster (get, describe e logs) e devolve a triagem dos pods problemáticos com causa provável, confiança e próxima ação.

@@ -34,6 +34,7 @@ Pipelines de CI/CD, containers, orquestração, infraestrutura como código, obs
 - [nota-de-triagem](./devops/nota-de-triagem/) — Transforma um alerta bruto de monitoramento em uma nota de triagem de cinco linhas com impacto, hipótese, ação imediata e escalonamento.
 - [causa-raiz](./devops/causa-raiz/) — Analisa um pacote de artefatos com configuração, métricas e logs e propõe a causa-raiz mais defensável, com linha do tempo, hipóteses concorrentes e ações proporcionais.
 - [estrategia-de-backpressure](./devops/estrategia-de-backpressure/) — Recebe o estado de um sistema de filas ou eventos e suas restrições, compara estratégias de backpressure numa matriz de decisão e recomenda uma, com confiança e riscos.
+- [migracao-forge-01-diagnostico](./devops/migracao-forge-01-diagnostico/) — Descreve o estado de um pipeline em lote e o consumo de cada dependente, separando fatos, inferências, lacunas e premissas, e devolve PRONTO ou BLOQUEADO.
 
 ### [Produtividade](./produtividade/)
 

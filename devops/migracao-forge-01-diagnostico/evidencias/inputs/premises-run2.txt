@@ -1,0 +1,13 @@
+- Assumo que o forge-batch-ingest lê hoje os eventos acumulados do próprio Relay, e que essa fonte pode ser lida ao mesmo tempo pelo lote e por um consumidor contínuo, sem interferência entre os dois.
+- Assumo que no Relay a ordem vale só dentro de uma mesma partição, que a entrega é ao-menos-uma-vez (pode haver duplicatas) e que é possível reler eventos já consumidos dentro da retenção.
+- Assumo que o Forge sobrescreve a partição horária inteira a cada lote e que a partição só vale como fechada quando o lote termina.
+- Assumo que a maioria das 14 etapas opera por registro, e que apenas as etapas finais (agregação e deduplicação) precisam da hora completa.
+- Assumo que o Sentinel consulta as tabelas agregadas por SQL, em polling a cada poucos minutos, e que assume partição horária fechada antes de considerar o dado final.
+- Assumo que o Sentinel tolera defasagem de até 15 minutos entre o evento e sua aparição nas tabelas agregadas.
+- Assumo que o Sentinel aceita agregados provisórios que são corrigidos depois, mas não tolera mudança de formato nem de granularidade das tabelas.
+- Assumo que o Cerebro lê os eventos transformados nas tabelas do warehouse, a cada hora, logo após o fechamento do lote, e que espera lote fechado.
+- Assumo que o Cerebro tolera até 2 horas entre o evento e a indexação, que é o que o lote atual já entrega.
+- Assumo que a indexação do Cerebro é idempotente por identificador do evento (reindexar o mesmo evento não corrompe o índice) e que tolera eventos fora de ordem.
+- Assumo que os relatórios de billing da Pepper leem as 24 partições horárias fechadas do dia anterior, pela mesma interface SQL, e assumem partições completas e imutáveis.
+- Assumo que não há sobreposição entre o lote e o billing, porque os relatórios rodam só depois de o lote ter fechado todas as partições do dia anterior.
+- Assumo que os relatórios de billing não toleram duplicados nem partição que muda depois de lida, e que qualquer mudança em partição já lida exige reprocessar o relatório.

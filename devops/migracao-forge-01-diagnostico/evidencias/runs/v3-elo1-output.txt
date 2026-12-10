@@ -1,0 +1,125 @@
+STATUS: PRONTO
+
+FATOS:
+
+- FATO 1: Ingestão: um job em cron acorda a cada 60min (o "forge-batch-ingest").
+- FATO 2: Transformação: 14 etapas de processamento encadeadas (em Spark), ~40min no total.
+- FATO 3: Destino: grava em tabelas no data warehouse, particionadas por hora.
+- FATO 4: Ponto frágil: se um lote falha, o próximo acumula o dobro de volume.
+- FATO 5: Quem depende do Forge: Sentinel, Cerebro e os relatórios de billing da Pepper.
+- FATO 6: O Sentinel lê as tabelas agregadas.
+- FATO 7: O Cerebro indexa os eventos transformados.
+- FATO 8: Os relatórios de billing da Pepper rodam de madrugada.
+- FATO 9: A migração precisa consumir do Relay continuamente, processando em pequenos blocos no lugar do lote de 1h (o cenário enuncia o requisito de desenho 1).
+- FATO 10: A migração precisa manter quem depende do Forge funcionando durante a transição (o cenário enuncia o requisito de desenho 2).
+- FATO 11: Nada de virada única (big-bang): a migração tem que ir em passos e poder voltar atrás (o cenário enuncia o requisito de desenho 3).
+
+INFERÊNCIAS:
+
+- INFERÊNCIA 1: Quando um lote falha, os eventos do intervalo dele só são processados no lote seguinte, 60min depois, com o dobro de volume. Eles esperam um ciclo a mais do que em operação normal. Base: FATO 1, FATO 4.
+- INFERÊNCIA 2: Se o lote atual impõe defasagem de até 2 horas, uma falha de lote leva a defasagem para além de 2 horas, acima do que Sentinel e Cerebro toleram. Vale só se as PREMISSAS 6 e 9 valerem. Base: FATO 1, FATO 4, PREMISSA 6, PREMISSA 9.
+- INFERÊNCIA 3: Enquanto o lote reescreve uma partição que já tinha marcador, essa partição fica invisível para Sentinel, Cerebro e billing até o marcador ser regravado. Vale só se as PREMISSAS 15 e 21 valerem. Base: PREMISSA 15, PREMISSA 21.
+- INFERÊNCIA 4: Cerebro e billing leem as mesmas tabelas de eventos transformados, então uma alteração nelas atinge os dois ao mesmo tempo. O Sentinel lê tabelas distintas (as agregadas). Vale só se a PREMISSA 18 valer. Base: FATO 6, FATO 7, PREMISSA 18.
+- INFERÊNCIA 5: O frescor que os dependentes declaram é o que o lote atual já entrega. Sentinel e Cerebro toleram até 2 horas, e o billing lê só as 24 partições fechadas do dia anterior. Vale só se as PREMISSAS 6, 9 e 11 valerem. Base: FATO 8, PREMISSA 6, PREMISSA 9, PREMISSA 11.
+- INFERÊNCIA 6: A releitura de eventos já consumidos só alcança até 4 horas para trás. Vale só se as PREMISSAS 2 e 14 valerem. Base: PREMISSA 2, PREMISSA 14.
+- INFERÊNCIA 7: Reescrever a partição da hora H até 2 horas depois do fim de H exige dispor de eventos de até 3 horas contadas da hora do evento (1 hora da própria H mais 2 horas de atraso). Isso fica abaixo das 4 horas de retenção, se a reescrita reler esses eventos do Relay (ver LACUNA 7). Vale só se as PREMISSAS 3, 14, 16 e 23 valerem. Base: PREMISSA 3, PREMISSA 14, PREMISSA 16, PREMISSA 23.
+- INFERÊNCIA 8: Falhas consecutivas ampliam o volume acumulado a ler. Com retenção de 4 horas, existe um número de falhas seguidas a partir do qual eventos expiram antes de serem lidos. O cenário não informa esse número. Vale só se as PREMISSAS 1 e 14 valerem. Base: FATO 1, FATO 4, PREMISSA 1, PREMISSA 14.
+- INFERÊNCIA 9: Numa falha de lote, o fechamento das partições do fim do dia atrasa um ciclo de 60min. O cenário dá ao billing um horário ("de madrugada") e não um gatilho pelo fechamento. Por isso a ausência de sobreposição com o lote depende de a PREMISSA 12 valer também nessa situação. Base: FATO 1, FATO 4, FATO 8, PREMISSA 12.
+
+LACUNAS:
+
+- LACUNA 1 (BLOQUEANTE): O cenário não diz de onde o forge-batch-ingest lê os eventos, nem se o Relay pode ser lido ao mesmo tempo pelo lote e por um consumidor contínuo. Decisão que depende dela: se lote e consumo contínuo podem coexistir em cada passo e se é possível voltar ao lote (requisitos de desenho 1 e 3). Coberta por: PREMISSA 1.
+- LACUNA 2 (BLOQUEANTE): O cenário não descreve as garantias do Relay quanto a ordem, entrega duplicada e releitura de eventos já consumidos. Decisão que depende dela: como o consumo contínuo trata duplicatas e ordem, e se um passo pode ser revertido relendo eventos. Coberta por: PREMISSA 2.
+- LACUNA 3 (NÃO-BLOQUEANTE): O cenário não informa por quanto tempo o Relay retém os eventos. Decisão que depende dela: o horizonte máximo de releitura, reprocessamento e recuperação após falha de lote (pontos de reversão). Coberta por: PREMISSA 14.
+- LACUNA 4 (BLOQUEANTE): O cenário não diz como o Forge escreve e fecha uma partição horária. Faltam: se a escrita é sobrescrita total ou parcial, o que indica partição fechada e o que acontece ao reescrever uma partição já fechada. Decisão que depende dela: o que um escritor contínuo pode fazer numa partição sem quebrar os leitores (veredito de compatibilidade e ponto de reversão). Coberta por: PREMISSA 3, PREMISSA 15, PREMISSA 21.
+- LACUNA 5 (BLOQUEANTE): O cenário não diz se a partição horária é definida pela hora do evento ou pela hora de ingestão. Decisão que depende dela: em que partição cai cada bloco pequeno e quais partições um bloco pode afetar. Coberta por: PREMISSA 16.
+- LACUNA 6 (BLOQUEANTE): O cenário não diz como o Forge trata eventos tardios e duplicados, nem até quando uma partição pode ser reescrita. Decisão que depende dela: se partições já lidas por Cerebro e billing podem mudar e até quando (veredito de compatibilidade e ponto de reversão). Coberta por: PREMISSA 17, PREMISSA 22, PREMISSA 23.
+- LACUNA 7 (NÃO-BLOQUEANTE): O cenário não diz de onde o lote obtém, ao sobrescrever a partição inteira, os eventos da hora que já tinha processado (releitura do Relay ou leitura do warehouse). Decisão que depende dela: que estado ou releitura o fluxo em blocos precisa para reescrever uma hora, e o limite do ponto de reversão. Coberta por: nenhuma PREMISSA.
+- LACUNA 8 (NÃO-BLOQUEANTE): O cenário não diz quais das 14 etapas operam por registro e quais precisam da hora completa, nem quais guardam estado entre registros. Decisão que depende dela: quais etapas podem processar em blocos e quais exigem a hora completa (ordem das fases). Coberta por: PREMISSA 4.
+- LACUNA 9 (NÃO-BLOQUEANTE): O cenário não diz quais tabelas cada dependente lê (agregadas ou de eventos transformados) nem quais são compartilhadas entre dependentes. Decisão que depende dela: quais tabelas não podem mudar para cada dependente (veredito de compatibilidade). Coberta por: PREMISSA 18.
+- LACUNA 10 (NÃO-BLOQUEANTE): O cenário não diz qual campo identifica unicamente um evento, nem qual é a chave de partição no Relay. Decisão que depende dela: como deduplicar e ordenar eventos em blocos pequenos. Coberta por: nenhuma PREMISSA.
+- LACUNA 11 (NÃO-BLOQUEANTE): O cenário não informa o volume de eventos que chega ao Relay (média e picos). Decisão que depende dela: insumo para o link 2 escolher o tamanho do bloco. Coberta por: nenhuma PREMISSA.
+- LACUNA 12 (NÃO-BLOQUEANTE): O cenário não informa as capacidades de escrita do data warehouse (acrescentar linhas, trocar uma partição de forma atômica, atualizar linhas) nem o formato das tabelas. Decisão que depende dela: como gravar blocos sem quebrar o marcador de partição fechada e a imutabilidade lida pelo billing, e como reverter. Coberta por: nenhuma PREMISSA.
+- LACUNA 13 (NÃO-BLOQUEANTE): O cenário não diz se Sentinel, Cerebro e relatórios de billing podem ser alterados durante a transição. Decisão que depende dela: se algum passo pode contar com mudança num dependente ou se todos devem permanecer sem alteração (requisito de desenho 2). Coberta por: nenhuma PREMISSA.
+- LACUNA 14 (NÃO-BLOQUEANTE): O cenário não diz a interface, o formato nem o horário ou frequência com que o Sentinel lê as tabelas agregadas. Decisão que depende dela: como o Sentinel enxerga o resultado de cada passo (veredito de compatibilidade). Coberta por: PREMISSA 5.
+- LACUNA 15 (BLOQUEANTE): O cenário não diz se o Sentinel assume partição fechada antes de considerar o dado final. Decisão que depende dela: se agregados de partição ainda aberta podem ser expostos ao Sentinel. Coberta por: PREMISSA 5, PREMISSA 15.
+- LACUNA 16 (NÃO-BLOQUEANTE): O cenário não diz a defasagem que o Sentinel exige ou tolera. Decisão que depende dela: insumo de frescor para o tamanho do bloco e para o veredito de compatibilidade. Coberta por: PREMISSA 6.
+- LACUNA 17 (NÃO-BLOQUEANTE): O cenário não diz se o Sentinel tolera agregado provisório corrigido depois, nem dado tardio ou parcial. Decisão que depende dela: se agregados podem ser publicados antes do fechamento e corrigidos depois. Coberta por: PREMISSA 7.
+- LACUNA 18 (NÃO-BLOQUEANTE): O cenário não diz como o Sentinel reage a duplicados nem a dados fora de ordem nas tabelas agregadas. Decisão que depende dela: se um passo pode expor agregados que contenham duplicatas ou dados reordenados, mesmo que provisórios. Coberta por: nenhuma PREMISSA.
+- LACUNA 19 (BLOQUEANTE): O cenário não diz o que falha para o Sentinel se as tabelas agregadas mudarem (formato, colunas, granularidade). Decisão que depende dela: o que cada passo é proibido de alterar nas tabelas agregadas (veredito de compatibilidade). Coberta por: PREMISSA 7.
+- LACUNA 20 (NÃO-BLOQUEANTE): O cenário não diz a interface, o local, o formato nem o horário em que o Cerebro lê os eventos transformados. Decisão que depende dela: como o Cerebro enxerga o resultado de cada passo (veredito de compatibilidade). Coberta por: PREMISSA 8.
+- LACUNA 21 (BLOQUEANTE): O cenário não diz se o Cerebro assume lote ou partição fechada. Decisão que depende dela: se eventos de partição ainda aberta podem ser expostos ao Cerebro. Coberta por: PREMISSA 8, PREMISSA 15.
+- LACUNA 22 (NÃO-BLOQUEANTE): O cenário não diz a defasagem que o Cerebro exige ou tolera entre o evento e a indexação. Decisão que depende dela: insumo de frescor para o tamanho do bloco. Coberta por: PREMISSA 9.
+- LACUNA 23 (NÃO-BLOQUEANTE): O cenário não diz como o Cerebro trata eventos duplicados, fora de ordem, tardios ou parciais, nem como delimita o que já indexou. Decisão que depende dela: se um passo pode entregar eventos duplicados, reordenados ou reescritos ao Cerebro. Coberta por: PREMISSA 10, PREMISSA 19.
+- LACUNA 24 (BLOQUEANTE): O cenário não diz o que falha para o Cerebro se o esquema, as colunas ou a granularidade das tabelas de eventos mudarem. Decisão que depende dela: o que cada passo é proibido de alterar nas tabelas de eventos transformados (veredito de compatibilidade). Coberta por: PREMISSA 20.
+- LACUNA 25 (NÃO-BLOQUEANTE): O cenário diz só que os relatórios de billing rodam "de madrugada". Não diz a interface nem o conjunto de partições lidas, nem o gatilho e o horário exatos, nem se há sobreposição com o lote. Decisão que depende dela: em que momento o billing pode ser afetado por um passo e se uma falha de lote pode sobrepor-se a ele. Coberta por: PREMISSA 11, PREMISSA 12.
+- LACUNA 26 (BLOQUEANTE): O cenário não diz se o billing assume partições completas, imutáveis e fechadas. Decisão que depende dela: se algum passo pode expor ao billing partição parcial ou ainda em escrita. Coberta por: PREMISSA 11, PREMISSA 15.
+- LACUNA 27 (BLOQUEANTE): O cenário não diz como o billing trata duplicados nem partição que muda depois de lida. Decisão que depende dela: se algum passo pode alterar ou reescrever partições do dia anterior e o que isso causa no relatório (veredito de compatibilidade e ponto de reversão). Coberta por: PREMISSA 13.
+- LACUNA 28 (BLOQUEANTE): O cenário não diz o que falha para o billing se o esquema, as colunas ou a granularidade das tabelas de eventos mudarem. Decisão que depende dela: o que cada passo é proibido de alterar nas tabelas de eventos transformados (veredito de compatibilidade). Coberta por: PREMISSA 20.
+
+PREMISSAS:
+
+- PREMISSA 1: O forge-batch-ingest lê hoje os eventos acumulados do próprio Relay, e essa fonte pode ser lida ao mesmo tempo pelo lote e por um consumidor contínuo, sem interferência entre os dois. Cobre: LACUNA 1.
+- PREMISSA 2: No Relay a ordem vale só dentro de uma mesma partição, a entrega é ao-menos-uma-vez (pode haver duplicatas) e é possível reler eventos já consumidos dentro da retenção. Cobre: LACUNA 2.
+- PREMISSA 3: O Forge sobrescreve a partição horária inteira a cada lote, e a partição só vale como fechada quando o lote termina. Cobre: LACUNA 4.
+- PREMISSA 4: A maioria das 14 etapas opera por registro, e apenas as etapas finais (agregação e deduplicação) precisam da hora completa. Cobre: LACUNA 8.
+- PREMISSA 5: O Sentinel consulta as tabelas agregadas por SQL, em polling a cada poucos minutos, e assume partição horária fechada antes de considerar o dado final. Cobre: LACUNA 14, LACUNA 15.
+- PREMISSA 6: O Sentinel tolera, nas tabelas agregadas, a defasagem que o lote atual já impõe, de até 2 horas entre o evento e sua aparição. Cobre: LACUNA 16.
+- PREMISSA 7: O Sentinel aceita agregados provisórios que são corrigidos depois, mas não tolera mudança de formato nem de granularidade das tabelas. Cobre: LACUNA 17, LACUNA 19.
+- PREMISSA 8: O Cerebro lê os eventos transformados nas tabelas do warehouse, a cada hora, logo após o fechamento do lote, e espera lote fechado. Cobre: LACUNA 20, LACUNA 21.
+- PREMISSA 9: O Cerebro tolera até 2 horas entre o evento e a indexação, que é o que o lote atual já entrega. Cobre: LACUNA 22.
+- PREMISSA 10: A indexação do Cerebro é idempotente por identificador do evento (reindexar o mesmo evento não corrompe o índice) e tolera eventos fora de ordem. Cobre: LACUNA 23.
+- PREMISSA 11: Os relatórios de billing da Pepper leem as 24 partições horárias fechadas do dia anterior, pela mesma interface SQL, e assumem partições completas e imutáveis. Cobre: LACUNA 25, LACUNA 26.
+- PREMISSA 12: Não há sobreposição entre o lote e o billing, porque os relatórios rodam só depois de o lote ter fechado todas as partições do dia anterior. Cobre: LACUNA 25.
+- PREMISSA 13: Os relatórios de billing não toleram duplicados nem partição que muda depois de lida, e qualquer mudança em partição já lida exige reprocessar o relatório. Cobre: LACUNA 27.
+- PREMISSA 14: O Relay retém os eventos por 4 horas. Cobre: LACUNA 3.
+- PREMISSA 15: O lote grava um marcador de sucesso na partição ao terminá-la, e Sentinel, Cerebro e billing só leem partições que já têm esse marcador. Cobre: LACUNA 4, LACUNA 15, LACUNA 21, LACUNA 26.
+- PREMISSA 16: A partição horária é definida pela hora do evento (event time), e não pela hora de ingestão. Cobre: LACUNA 5.
+- PREMISSA 17: Evento tardio é incorporado no lote seguinte, que reescreve a partição daquela hora até o fechamento do dia, e a deduplicação é feita dentro da partição. Cobre: LACUNA 6.
+- PREMISSA 18: O Sentinel lê as tabelas agregadas, e o Cerebro e os relatórios de billing leem as tabelas de eventos transformados, distintas das agregadas e compartilhadas entre os dois. Cobre: LACUNA 9.
+- PREMISSA 19: O Cerebro delimita o que já indexou por partição e relê as partições das últimas 3 horas a cada execução, o que é seguro porque a indexação é idempotente. Cobre: LACUNA 23.
+- PREMISSA 20: O Cerebro e os relatórios de billing também não toleram mudança de esquema, de colunas nem de granularidade das tabelas que leem. Cobre: LACUNA 24, LACUNA 28.
+- PREMISSA 21: Ao reescrever uma partição que já tinha marcador de sucesso, o lote remove o marcador antes de começar a sobrescrita e só o regrava ao terminar, e os leitores ignoram partições sem marcador. Cobre: LACUNA 4.
+- PREMISSA 22: Nenhum evento chega com atraso maior que 2 horas depois do fim da sua hora de evento, e o fechamento do dia só ocorre depois desse limite, de modo que não existe evento tardio após o fechamento do dia. Cobre: LACUNA 6.
+- PREMISSA 23: Reescritas de partição só ocorrem até 2 horas depois do fim da hora do evento, portanto sempre dentro da janela de 3 horas que o Cerebro relê, e não existem reescritas em partições mais antigas que isso. Cobre: LACUNA 6.
+
+CONSUMO DOS DEPENDENTES:
+
+Dependente: Sentinel
+- FATO 6: lê as tabelas agregadas.
+- LACUNA 9: o cenário não diz quais tabelas cada dependente lê nem o que é compartilhado.
+- LACUNA 14: o cenário não diz a interface, o formato nem o horário ou frequência de leitura.
+- LACUNA 15: o cenário não diz se o Sentinel assume partição fechada.
+- LACUNA 16: o cenário não diz a defasagem que o Sentinel exige ou tolera.
+- LACUNA 17: o cenário não diz se o Sentinel tolera agregado provisório, dado tardio ou parcial.
+- LACUNA 18: o cenário não diz como o Sentinel reage a duplicados e dados fora de ordem.
+- LACUNA 19: o cenário não diz o que falha se formato, colunas ou granularidade das tabelas agregadas mudarem.
+- INFERÊNCIA 2: numa falha de lote, a defasagem pode passar de 2 horas.
+- INFERÊNCIA 3: a partição fica invisível enquanto o lote a reescreve.
+- INFERÊNCIA 5: o frescor declarado é o que o lote atual já entrega.
+
+Dependente: Cerebro
+- FATO 7: indexa os eventos transformados.
+- LACUNA 9: o cenário não diz quais tabelas cada dependente lê nem o que é compartilhado.
+- LACUNA 20: o cenário não diz a interface, o local, o formato nem o horário de leitura.
+- LACUNA 21: o cenário não diz se o Cerebro assume lote ou partição fechada.
+- LACUNA 22: o cenário não diz a defasagem que o Cerebro exige ou tolera.
+- LACUNA 23: o cenário não diz como o Cerebro trata duplicados, fora de ordem, tardios ou parciais, nem como delimita o que já indexou.
+- LACUNA 24: o cenário não diz o que falha se esquema, colunas ou granularidade das tabelas de eventos mudarem.
+- INFERÊNCIA 2: numa falha de lote, a defasagem pode passar de 2 horas.
+- INFERÊNCIA 3: a partição fica invisível enquanto o lote a reescreve.
+- INFERÊNCIA 4: as tabelas de eventos transformados são lidas também pelo billing.
+- INFERÊNCIA 5: o frescor declarado é o que o lote atual já entrega.
+
+Dependente: relatórios de billing da Pepper
+- FATO 8: rodam de madrugada.
+- LACUNA 9: o cenário não diz quais tabelas cada dependente lê nem o que é compartilhado.
+- LACUNA 6: o cenário não diz como eventos tardios e duplicados são tratados nem até quando partições são reescritas, o que define se partições do dia anterior mudam depois de lidas.
+- LACUNA 25: o cenário não diz interface, conjunto de partições lidas, gatilho e horário exatos, nem se há sobreposição com o lote.
+- LACUNA 26: o cenário não diz se o billing assume partições completas, imutáveis e fechadas.
+- LACUNA 27: o cenário não diz como o billing trata duplicados e partição que muda depois de lida.
+- LACUNA 28: o cenário não diz o que falha se esquema, colunas ou granularidade das tabelas de eventos mudarem.
+- INFERÊNCIA 3: a partição fica invisível enquanto o lote a reescreve.
+- INFERÊNCIA 4: as tabelas de eventos transformados são lidas também pelo Cerebro.
+- INFERÊNCIA 5: o frescor declarado é o que o lote atual já entrega.
+- INFERÊNCIA 9: numa falha de lote perto do fechamento do dia, a ausência de sobreposição com o billing depende de o gatilho respeitar o fechamento.

@@ -1,0 +1,20 @@
+- Assumo que o forge-batch-ingest lê hoje os eventos acumulados do próprio Relay, e que essa fonte pode ser lida ao mesmo tempo pelo lote e por um consumidor contínuo, sem interferência entre os dois.
+- Assumo que no Relay a ordem vale só dentro de uma mesma partição, que a entrega é ao-menos-uma-vez (pode haver duplicatas) e que é possível reler eventos já consumidos dentro da retenção.
+- Assumo que o Forge sobrescreve a partição horária inteira a cada lote e que a partição só vale como fechada quando o lote termina.
+- Assumo que a maioria das 14 etapas opera por registro, e que apenas as etapas finais (agregação e deduplicação) precisam da hora completa.
+- Assumo que o Sentinel consulta as tabelas agregadas por SQL, em polling a cada poucos minutos, e que assume partição horária fechada antes de considerar o dado final.
+- Assumo que o Sentinel tolera, nas tabelas agregadas, a defasagem que o lote atual já impõe, de até 2 horas entre o evento e sua aparição.
+- Assumo que o Sentinel aceita agregados provisórios que são corrigidos depois, mas não tolera mudança de formato nem de granularidade das tabelas.
+- Assumo que o Cerebro lê os eventos transformados nas tabelas do warehouse, a cada hora, logo após o fechamento do lote, e que espera lote fechado.
+- Assumo que o Cerebro tolera até 2 horas entre o evento e a indexação, que é o que o lote atual já entrega.
+- Assumo que a indexação do Cerebro é idempotente por identificador do evento (reindexar o mesmo evento não corrompe o índice) e que tolera eventos fora de ordem.
+- Assumo que os relatórios de billing da Pepper leem as 24 partições horárias fechadas do dia anterior, pela mesma interface SQL, e assumem partições completas e imutáveis.
+- Assumo que não há sobreposição entre o lote e o billing, porque os relatórios rodam só depois de o lote ter fechado todas as partições do dia anterior.
+- Assumo que os relatórios de billing não toleram duplicados nem partição que muda depois de lida, e que qualquer mudança em partição já lida exige reprocessar o relatório.
+- Assumo que o Relay retém os eventos por 4 horas.
+- Assumo que o lote grava um marcador de sucesso na partição ao terminá-la, e que Sentinel, Cerebro e billing só leem partições que já têm esse marcador.
+- Assumo que a partição horária é definida pela hora do evento (event time), e não pela hora de ingestão.
+- Assumo que evento tardio é incorporado no lote seguinte, que reescreve a partição daquela hora até o fechamento do dia, e que a deduplicação é feita dentro da partição.
+- Assumo que o Sentinel lê as tabelas agregadas, e que o Cerebro e os relatórios de billing leem as tabelas de eventos transformados, distintas das agregadas e compartilhadas entre os dois.
+- Assumo que o Cerebro delimita o que já indexou por partição e relê as partições das últimas 3 horas a cada execução, o que é seguro porque a indexação é idempotente.
+- Assumo que o Cerebro e os relatórios de billing também não toleram mudança de esquema, de colunas nem de granularidade das tabelas que leem.

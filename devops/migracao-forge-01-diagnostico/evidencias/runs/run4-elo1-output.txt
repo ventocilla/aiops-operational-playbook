@@ -1,0 +1,19 @@
+STATUS: BLOQUEADO
+
+PARA DESBLOQUEAR:
+- Motivo: LACUNA BLOQUEANTE sem PREMISSA que a cubra
+- LACUNA 1 (BLOQUEANTE): origem do conteúdo completo de uma partição horária quando o forge-batch-ingest a reescreve.
+  - O que falta: o cenário e as PREMISSAS dizem que o lote lê os eventos acumulados do Relay e sobrescreve a partição horária inteira a cada lote. Dizem também que o evento tardio é incorporado no lote seguinte, que reescreve a partição daquela hora, e que o Relay retém eventos por 4 horas e permite reler eventos já consumidos. Nenhuma diz de onde vêm os demais eventos da hora ao reescrevê-la, porque o lote lê eventos acumulados e a partição é definida pela hora do evento.
+  - Pergunta a responder: ao reescrever a partição de uma hora (por evento tardio ou por falha de lote), a hora completa é reconstruída relendo os eventos do Relay dentro da retenção de 4 horas, ou combinando os eventos novos com o que já está gravado na partição do warehouse?
+  - Decisão que depende dela: onde ficam os pontos de reversão e por quanto tempo um passo pode ser desfeito ou reprocessado (requisito de desenho 3). Depende dela também a ordem em que a leitura contínua do Relay e a reescrita de partições podem coexistir (requisitos de desenho 1 e 3).
+  - Como desbloquear: acrescentar essa informação ao cenário, ou declarar uma PREMISSA que responda a pergunta, e rodar o link 1 novamente.
+- LACUNA 2 (BLOQUEANTE): operações de escrita que o data warehouse suporta.
+  - O que falta: o cenário diz apenas "data warehouse" e "tabelas particionadas por hora". Uma PREMISSA descreve que o lote remove o marcador de sucesso, sobrescreve a partição e regrava o marcador ao terminar. Nenhuma informa o que o warehouse permite além disso.
+  - Pergunta a responder: o warehouse permite (i) mais de um escritor gravando ao mesmo tempo na mesma tabela ou partição, (ii) substituir uma partição de forma atômica, e não só pelo fluxo marcador removido/regravado, (iii) atualizar ou fazer upsert por registro, (iv) manter tabelas ou partições paralelas ao lado das atuais?
+  - Decisão que depende dela: se o consumo contínuo pode gravar nas tabelas atuais durante a transição ou precisa de um destino separado. Depende dela também onde ficam os pontos de reversão (requisitos de desenho 2 e 3), e portanto a ordem das fases.
+  - Como desbloquear: acrescentar essas capacidades ao cenário, ou declarar uma PREMISSA que responda cada item da pergunta, e rodar o link 1 novamente.
+- LACUNA 3 (BLOQUEANTE): como Sentinel, Cerebro e os relatórios de billing da Pepper referenciam as tabelas que leem.
+  - O que falta: o cenário e as PREMISSAS dizem que o Sentinel lê as tabelas agregadas, e que o Cerebro e o billing leem as tabelas de eventos transformados, todos por SQL no warehouse. Não dizem se cada um usa nome de tabela fixo, view ou configuração, nem se dá para apontá-lo para outra tabela ou partição sem alterar o próprio dependente.
+  - Pergunta a responder: para cada um dos três dependentes, a origem de leitura pode ser trocada para outra tabela ou partição, e devolvida à original, sem mudar o código ou a configuração do dependente? Se não puder, o que precisa mudar nele?
+  - Decisão que depende dela: a compatibilidade de cada dependente durante a transição e os pontos de reversão (requisitos de desenho 2 e 3), logo a ordem das fases.
+  - Como desbloquear: acrescentar essa informação ao cenário, ou declarar uma PREMISSA que responda a pergunta para cada dependente, e rodar o link 1 novamente.

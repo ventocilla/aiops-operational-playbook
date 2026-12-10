@@ -1,0 +1,65 @@
+STATUS: PRONTO
+
+FATOS:
+- FATO 1: A ingestão é feita por um job em cron que acorda a cada 60min (o "forge-batch-ingest").
+- FATO 2: A transformação tem 14 etapas de processamento encadeadas (em Spark), ~40min no total.
+- FATO 3: O destino é gravar em tabelas no data warehouse, particionadas por hora.
+- FATO 4: Ponto frágil: se um lote falha, o próximo acumula o dobro de volume.
+- FATO 5: Sentinel lê as tabelas agregadas.
+- FATO 6: Cerebro indexa os eventos transformados.
+- FATO 7: Os relatórios de billing da Pepper rodam de madrugada.
+- FATO 8: A migração precisa consumir do Relay continuamente, processando em pequenos blocos no lugar do lote de 1h (requisito de desenho 1).
+- FATO 9: A migração precisa manter quem depende do Forge funcionando durante a transição (requisito de desenho 2).
+- FATO 10: A migração não pode ter virada única (big-bang). Ela tem que ir em passos e poder voltar atrás (requisito de desenho 3).
+
+INFERÊNCIAS:
+- INFERÊNCIA 1: Hoje o fluxo é de um lote por hora, e esse ciclo coincide com a granularidade da partição das tabelas. Base: FATO 1, FATO 3, FATO 8.
+- INFERÊNCIA 2: A saída de um lote só existe depois de terminadas as 14 etapas, ou seja, ao menos ~40min depois que o job acorda. O tempo da etapa de ingestão não é declarado e não está somado a esse valor. Base: FATO 1, FATO 2.
+- INFERÊNCIA 3: Os eventos de um lote que falhou não são descartados. Eles são processados junto com o lote seguinte, que por isso chega com o dobro de volume. Base: FATO 4.
+
+LACUNAS:
+- LACUNA 1 (NÃO-BLOQUEANTE): O cenário não diz de qual fonte o "forge-batch-ingest" lê hoje (se já é o Relay ou outra). Decisão que depende dela: se o fluxo antigo e o novo podem ler a mesma fonte em paralelo e onde fica o ponto de reversão. Coberta por: nenhuma PREMISSA.
+- LACUNA 2 (NÃO-BLOQUEANTE): O cenário não diz como o job sabe o que ficou pendente quando um lote falha (offset, checkpoint ou outro mecanismo). Decisão que depende dela: como reverter um passo sem perder nem duplicar eventos. Coberta por: nenhuma PREMISSA.
+- LACUNA 3 (NÃO-BLOQUEANTE): O cenário não informa o volume de eventos do Relay (taxa média e picos). Decisão que depende dela: a escolha do tamanho do bloco no link 2. Coberta por: nenhuma PREMISSA.
+- LACUNA 4 (NÃO-BLOQUEANTE): O cenário não informa as garantias do Relay (entrega repetida, ordem, atraso) nem por quanto tempo ele retém eventos. Decisão que depende dela: o veredito de compatibilidade com os dependentes e a viabilidade de reprocessar ao reverter. Coberta por: nenhuma PREMISSA.
+- LACUNA 5 (NÃO-BLOQUEANTE): O cenário não diz quais das 14 etapas exigem um lote fechado (agregações, junções, janelas) nem quais guardam estado entre eventos. Decisão que depende dela: a ordem das fases e o que pode ser processado em blocos pequenos. Coberta por: nenhuma PREMISSA.
+- LACUNA 6 (NÃO-BLOQUEANTE): O cenário não diz como a gravação nas tabelas é feita (acréscimo, sobrescrita de partição ou merge). Também não diz em qual partição entram os eventos reprocessados depois de um lote falho. Decisão que depende dela: o veredito de compatibilidade das tabelas e o ponto de reversão da escrita. Coberta por: nenhuma PREMISSA.
+- LACUNA 7 (NÃO-BLOQUEANTE): Sentinel: o cenário não diz o formato nem o local das "tabelas agregadas". Também não diz se são as mesmas tabelas particionadas por hora ou se saem de outra etapa, nem quando Sentinel as lê (agenda ou gatilho). Decisão que depende dela: o veredito de compatibilidade de Sentinel. Coberta por: nenhuma PREMISSA.
+- LACUNA 8 (NÃO-BLOQUEANTE): Sentinel: o cenário não diz se ele assume partição horária fechada. Também não diz como tolera dado duplicado, fora de ordem, tardio ou parcial, nem o que quebra nele se a saída mudar. Decisão que depende dela: o veredito de compatibilidade e a condição de reversão para Sentinel. Coberta por: nenhuma PREMISSA.
+- LACUNA 9 (NÃO-BLOQUEANTE): Sentinel: o cenário não informa o frescor de que ele precisa. Decisão que depende dela: o tamanho do bloco no link 2. Coberta por: nenhuma PREMISSA.
+- LACUNA 10 (NÃO-BLOQUEANTE): Cerebro: o cenário não diz de onde ele lê os eventos transformados (tabelas do data warehouse ou outro canal). Também não diz a interface, o formato nem o gatilho dessa leitura. Decisão que depende dela: o veredito de compatibilidade de Cerebro. Coberta por: nenhuma PREMISSA.
+- LACUNA 11 (NÃO-BLOQUEANTE): Cerebro: o cenário não diz se a indexação assume lote fechado. Também não diz se ela tolera evento duplicado ou fora de ordem, nem o que quebra nele se a saída mudar. Decisão que depende dela: o veredito de compatibilidade e a condição de reversão para Cerebro. Coberta por: nenhuma PREMISSA.
+- LACUNA 12 (NÃO-BLOQUEANTE): Cerebro: o cenário não informa o frescor de que ele precisa. Decisão que depende dela: o tamanho do bloco no link 2. Coberta por: nenhuma PREMISSA.
+- LACUNA 13 (NÃO-BLOQUEANTE): Relatórios de billing da Pepper: o cenário não diz o horário exato da "madrugada", a interface de leitura nem quais partições são lidas. Decisão que depende dela: o veredito de compatibilidade e a janela segura para mudanças. Coberta por: nenhuma PREMISSA.
+- LACUNA 14 (NÃO-BLOQUEANTE): Relatórios de billing da Pepper: o cenário não diz se eles exigem todas as partições do período completas. Também não diz como toleram dado tardio, parcial ou duplicado, nem o que quebra se a saída mudar. Decisão que depende dela: o veredito de compatibilidade e a condição de reversão para os relatórios. Coberta por: nenhuma PREMISSA.
+- LACUNA 15 (NÃO-BLOQUEANTE): Relatórios de billing da Pepper: o cenário não informa o prazo ou o frescor exigido (por exemplo, até que horas os dados devem estar completos). Decisão que depende dela: o tamanho do bloco e o critério de "dados completos" no link 2. Coberta por: nenhuma PREMISSA.
+
+PREMISSAS:
+- Nenhum item.
+
+CONSUMO DOS DEPENDENTES:
+Dependente: Sentinel
+- FATO 5: lê as tabelas agregadas.
+- FATO 3: as tabelas do Forge no data warehouse são particionadas por hora. O cenário não diz se as tabelas agregadas são essas mesmas (ver LACUNA 7).
+- INFERÊNCIA 1: hoje o que ele lê muda no ritmo de um lote por hora.
+- LACUNA 7: formato, local e gatilho de leitura desconhecidos.
+- LACUNA 8: se assume partição fechada, como tolera dado duplicado, tardio ou parcial e o que quebra, desconhecidos.
+- LACUNA 9: frescor necessário desconhecido.
+- FATO 9: precisa continuar funcionando durante a transição.
+
+Dependente: Cerebro
+- FATO 6: indexa os eventos transformados.
+- INFERÊNCIA 3: eventos de um lote falho chegam junto com o lote seguinte, em volume dobrado.
+- LACUNA 10: origem, interface, formato e gatilho da leitura desconhecidos.
+- LACUNA 11: se assume lote fechado, como tolera duplicidade e desordem e o que quebra, desconhecidos.
+- LACUNA 12: frescor necessário desconhecido.
+- FATO 9: precisa continuar funcionando durante a transição.
+
+Dependente: relatórios de billing da Pepper
+- FATO 7: rodam de madrugada.
+- FATO 3: as tabelas no data warehouse são particionadas por hora. O cenário não diz quais partições os relatórios leem (ver LACUNA 13).
+- INFERÊNCIA 3: dado de um lote falho pode chegar atrasado, junto com o lote seguinte.
+- LACUNA 13: horário exato, interface e partições lidas desconhecidos.
+- LACUNA 14: se exige partições completas, como tolera dado tardio, parcial ou duplicado e o que quebra, desconhecidos.
+- LACUNA 15: prazo ou frescor exigido desconhecido.
+- FATO 9: precisa continuar funcionando durante a transição.

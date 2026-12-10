@@ -1,0 +1,292 @@
+STATUS: PRONTO
+
+PLANO EXECUTÁVEL:
+
+FASE 1 — Consumo contínuo em sombra
+
+Pré-condições:
+- Condição de entrada: a PREMISSA 1 foi conferida na prática. Um consumidor de teste lê o Relay enquanto o lote roda e não altera a posição de leitura do lote nem o resultado dele.
+- Condição de entrada: o lugar onde o lote guarda sua posição de leitura está identificado (LACUNA 32).
+- Condição de entrada: a linha de base do lote está registrada por 3 dias (PROPOSTO), com a duração do ciclo e a hora em que cada marcador aparece.
+- LACUNAS a fechar antes de iniciar, confirmando a PREMISSA que cada uma cobre: LACUNA 1, LACUNA 2, LACUNA 3, LACUNA 4, LACUNA 5, LACUNA 6, LACUNA 11, LACUNA 14, LACUNA 18, LACUNA 19, LACUNA 21, LACUNA 22, LACUNA 23, LACUNA 24, LACUNA 25, LACUNA 28 e LACUNA 32.
+- PREMISSAS das quais a fase depende: PREMISSA 1, PREMISSA 3, PREMISSA 4, PREMISSA 6, PREMISSA 8, PREMISSA 9, PREMISSA 11, PREMISSA 12, PREMISSA 14, PREMISSA 15, PREMISSA 16, PREMISSA 18, PREMISSA 21.
+- Primeira fase: não há fase anterior.
+
+Passos:
+1. Registrar a linha de base do lote por 3 dias (PROPOSTO): duração do ciclo e hora em que cada marcador aparece (FASE 1, condição de entrada).
+2. Conferir a PREMISSA 1 com um consumidor de teste e identificar onde o lote guarda sua posição de leitura (LACUNA 32).
+3. Criar para o consumidor contínuo uma posição de leitura própria, separada da do lote (PROPOSTO).
+4. Definir quais das 14 etapas operam por registro. Decisão a tomar, com a LACUNA 28 aberta; a PREMISSA 4 diz apenas que são a maioria.
+5. Implantar o consumidor contínuo do Relay, aplicando em blocos as etapas por registro.
+6. Criar tabelas de preparação novas (PROPOSTO), particionadas pela hora do evento (PREMISSA 16) e sem marcador de sucesso.
+7. Conferir que nenhuma tabela lida por Sentinel, Cerebro ou billing é tocada (PREMISSA 18).
+8. Exercitar os três candidatos de bloco só em sombra: 1 a 5, 5 a 15 e 15 a 30 minutos de relógio por bloco (PROPOSTO). Registrar volume e tempo por bloco (LACUNA 29, LACUNA 31). Blocos de 60min ou mais e blocos por contagem de eventos ficam fora.
+9. Manter o forge-batch-ingest como único escritor das tabelas do warehouse, sem alterar o cron nem as tabelas (FATO 1, FATO 2, FATO 3). Sentinel, Cerebro e billing seguem lendo partições horárias fechadas com marcador (INFERÊNCIA 7).
+10. Acompanhar por 24 horas consecutivas (PROPOSTO) o atraso de consumo, o ciclo do lote, a hora dos marcadores e a reconciliação, por hora de evento, dos identificadores distintos na preparação com a tabela de eventos transformados do lote.
+11. Para a leitura do billing, acompanhar também se o último marcador do dia do lote aparece na hora da linha de base. O horário de início do billing e o do fechamento do dia são a LACUNA 25.
+
+Checklist go/no-go:
+- Por 24 horas consecutivas (PROPOSTO), o atraso de consumo ficou abaixo de 2h (PROPOSTO: metade da retenção de 4h da PREMISSA 14)?
+- A duração do ciclo do lote e a hora dos marcadores ficaram a até 5 minutos (PROPOSTO) da linha de base de 3 dias?
+- Por hora de evento, os identificadores distintos na preparação reconciliam com a tabela de eventos transformados do lote, com diferença zero ou explicada (PROPOSTO)?
+- As medições de volume e de tempo por bloco estão registradas para os três candidatos?
+- RISCO FASE 1 × billing: em todos os dias da janela, as 24 partições do dia anterior tinham marcador antes do início do billing (horário conforme a LACUNA 25), sem o consumidor ter atrasado o último marcador do dia?
+- O Gatilho da FASE 1 (PONTOS DE REVERSÃO) não disparou?
+- Todos os itens acima são sim? Qualquer não é NO-GO: não avançar. Se o Gatilho disparou, executar os passos de reversão.
+
+Passos de reversão:
+Gatilho: a PREMISSA 1 é desmentida (a posição de leitura ou o resultado do lote muda por causa do consumidor), ou a duração do ciclo ou a hora de um marcador do lote passa de 5 minutos (PROPOSTO) da linha de base de 3 dias.
+1. Parar o consumidor, apagar as tabelas de preparação e apagar a posição de leitura própria do consumidor (PROPOSTO). Conferir que a posição do lote ficou como estava (LACUNA 32).
+2. Reconciliar: nada foi gravado para Sentinel, Cerebro e billing. Se um ciclo do lote foi afetado, o ciclo seguinte sobrescreve a partição inteira (PREMISSA 3). Conferir que as partições do dia anterior fecharam com marcador antes do billing (LACUNA 25).
+3. Confirmar: consumidor parado e tabelas de preparação ausentes. Ciclos e marcadores do lote voltam a até 5 minutos (PROPOSTO) da linha de base. Sentinel e Cerebro sem erro novo, e a execução seguinte do billing sem reprocessamento.
+
+FASE 2 — Fechamento horário em sombra e prova de equivalência
+
+Pré-condições:
+- Condição de entrada: condição de saída da FASE 1 cumprida.
+- A FASE 1 passou no checklist go/no-go.
+- LACUNAS a fechar antes de iniciar, confirmando a PREMISSA que cada uma cobre: LACUNA 7, LACUNA 8, LACUNA 9, LACUNA 10, LACUNA 13, LACUNA 15, LACUNA 16, LACUNA 17, LACUNA 20, LACUNA 29, LACUNA 31 e LACUNA 33. As LACUNAS da FASE 1 seguem valendo.
+- PREMISSAS das quais a fase depende: PREMISSA 2, PREMISSA 4, PREMISSA 6, PREMISSA 7, PREMISSA 9, PREMISSA 10, PREMISSA 13, PREMISSA 15, PREMISSA 17, PREMISSA 19, PREMISSA 20, PREMISSA 21, PREMISSA 22, PREMISSA 23, PREMISSA 24.
+
+Passos:
+1. Identificar as etapas finais (agregação e deduplicação) entre as 14. Decisão a tomar, com a LACUNA 28 aberta; a PREMISSA 4 diz que só elas precisam da hora completa.
+2. Criar jobs que rodam essas etapas por hora de evento sobre a preparação da FASE 1.
+3. Criar tabelas-sombra novas (PROPOSTO), agregadas e de eventos transformados, com o mesmo esquema, colunas e granularidade das tabelas reais (PREMISSA 7, PREMISSA 20).
+4. Gravar o marcador-sombra só no fechamento da hora, nunca por bloco (PREMISSA 15).
+5. Deduplicar dentro da partição, antes do marcador, por identificador do evento (chave PROPOSTO, apoiada na PREMISSA 10; INFERÊNCIA 8).
+6. Tratar o evento tardio, de até 2h (PREMISSA 22), assim: reabrir a partição-sombra da hora, remover o marcador-sombra (PREMISSA 21), partir do conteúdo já gravado mais os tardios lidos do Relay (PREMISSA 24), deduplicar e regravar o marcador (PREMISSA 17).
+7. Definir se a reescrita reagrega a partir de eventos ou soma a agregados prontos, para não contar em dobro com entrega ao-menos-uma-vez (PREMISSA 2). Decisão a tomar, com a LACUNA 28 aberta.
+8. Definir a cadência de reabertura de partição, para a hora não ficar sem marcador além de 2h quando chegam tardios em quase todo bloco. Decisão a tomar; o input não a define.
+9. Rodar a fase por 48 horas consecutivas (PROPOSTO), para um candidato de bloco por vez, com pelo menos um fechamento de dia e pelo menos uma hora reescrita por evento tardio (PROPOSTO).
+10. Medir: o diff de esquema, colunas e granularidade entre sombra e lote; duplicados por identificador de evento; a diferença de linhas e chaves; a idade máxima de cada reescrita (LACUNA 33); e o atraso evento até partição-sombra fechada para o candidato em teste.
+11. Manter o lote como único escritor das tabelas reais. Nenhum job-sombra grava em tabela real nem grava marcador real.
+12. Durante os jobs-sombra, continuar medindo o ciclo do lote e a hora dos marcadores contra a linha de base da FASE 1.
+
+Checklist go/no-go:
+- Por 48 horas consecutivas (PROPOSTO), com pelo menos um fechamento de dia e pelo menos uma hora reescrita por evento tardio (PROPOSTO), o diff de esquema, colunas e granularidade entre sombra e lote é vazio?
+- Há zero duplicados por identificador de evento (PREMISSA 13)?
+- A diferença de linhas e chaves entre sombra e lote é zero ou explicada (PROPOSTO)?
+- A idade máxima de cada reescrita está medida e abaixo das 5h que o Cerebro relê (PREMISSA 19, PREMISSA 23; com falhas consecutivas, LACUNA 33)?
+- O atraso evento até partição-sombra fechada ficou dentro de 2h (PREMISSA 6, PREMISSA 9) para o candidato de bloco em teste?
+- RISCO FASE 2 × Sentinel: durante os jobs-sombra, nenhuma hora real ficou sem marcador além de 2h por disputa de capacidade com o lote?
+- RISCO FASE 2 × Cerebro: o lote fechou cada partição na hora esperada pelo Cerebro, sem indexação atrasada além de 2h?
+- RISCO FASE 2 × billing: as 24 partições do dia anterior tinham marcador e não estavam em reescrita no início de cada execução do billing (LACUNA 25)?
+- O Gatilho da FASE 2 (PONTOS DE REVERSÃO) não disparou?
+- Todos os itens acima são sim? Qualquer não é NO-GO: não avançar. Se o Gatilho disparou, executar os passos de reversão.
+
+Passos de reversão:
+Gatilho: ciclo do lote ou hora de marcador fora de 5 minutos (PROPOSTO) da linha de base enquanto os jobs-sombra rodam; ou um job-sombra escreve em tabela real ou grava marcador real; ou a condição de saída não é cumprida e o diff não é explicado (decisão de abandonar, PROPOSTO).
+1. Parar os jobs-sombra e apagar as tabelas-sombra e os marcadores-sombra. A preparação e o consumidor da FASE 1 ficam como estão.
+2. Reconciliar: nada foi gravado para Sentinel, Cerebro e billing. Conferir se algum ciclo do lote atrasou e deixou partição real sem marcador além de 2h (PREMISSA 6, PREMISSA 9). O ciclo seguinte do lote sobrescreve a partição (PREMISSA 3, PREMISSA 21). A preparação da FASE 1 continua reconciliando com o lote.
+3. Confirmar: jobs e tabelas-sombra ausentes. Ciclos e marcadores do lote dentro de 5 minutos (PROPOSTO) da linha de base. Atraso de consumo da preparação abaixo de 2h (PROPOSTO). Sentinel, Cerebro e billing sem erro novo e sem reprocessamento.
+
+FASE 3 — Promoção das tabelas agregadas (expõe só o Sentinel)
+
+Pré-condições:
+- Condição de entrada: condição de saída da FASE 2 cumprida.
+- H1 é um limite de hora.
+- Nenhuma partição a partir de H1 existe nem está em escrita pelo lote.
+- O registro de propriedade por partição foi testado.
+- A FASE 2 passou no checklist go/no-go.
+- LACUNAS a fechar antes de iniciar, confirmando a PREMISSA que cada uma cobre quando houver: LACUNA 12, LACUNA 26, LACUNA 27 e LACUNA 34. As LACUNAS das fases anteriores seguem valendo.
+- Se a LACUNA 34 tiver resposta "o lote só pode ser desligado por inteiro", esta fase se funde com a FASE 4. Nesse caso, seguir o passo 1 abaixo.
+- PREMISSAS das quais a fase depende: PREMISSA 2, PREMISSA 5, PREMISSA 6, PREMISSA 7, PREMISSA 15, PREMISSA 18, PREMISSA 21, PREMISSA 24.
+
+Passos:
+1. Obter a resposta da LACUNA 34. Se o lote só puder ser desligado por inteiro, não executar esta fase separada: executar as FASES 3 e 4 como uma só, expondo os três dependentes juntos, com reversão por limite de hora. Nesse caso, aplicar as pré-condições, os passos, o checklist e o Gatilho da FASE 4, inclusive as restrições de posição de H2 (passo 2 da FASE 4).
+2. No ramo separado, escolher H1 como início de hora. A hora exata não está no input: decisão a tomar.
+3. Criar o registro de propriedade por partição (PROPOSTO), que garante um único escritor por partição, e testá-lo antes de H1.
+4. Configurar o lote para deixar de gravar nas tabelas agregadas as partições a partir de H1 e passar a gravá-las em área-sombra (PROPOSTO), condicionado à LACUNA 34.
+5. A partir de H1, o fluxo novo grava as tabelas agregadas. O marcador só é gravado no fechamento da hora.
+6. Na reescrita por evento tardio, remover o marcador, reescrever e regravar o marcador ao terminar (PREMISSA 21). A reescrita parte do conteúdo já gravado mais os tardios do Relay (PREMISSA 24) e segue a definição de reagregação do passo 7 da FASE 2.
+7. Não expor agregados provisórios, embora o Sentinel os aceitasse (PREMISSA 7).
+8. Manter as tabelas de eventos transformados gravadas só pelo lote, sem mudança para Cerebro e billing (PREMISSA 18).
+9. Manter as partições anteriores a H1 com o lote, inclusive as reescritas por evento tardio. O lote segue lendo o Relay e rodando as 14 etapas.
+10. Conferir que o Sentinel mantém as mesmas tabelas, a mesma interface SQL, o mesmo esquema e o mesmo marcador (INFERÊNCIA 7).
+11. Observar por 24 horas consecutivas (PROPOSTO) e comparar cada partição agregada a partir de H1 com a saída-sombra do lote.
+
+Checklist go/no-go:
+- Por 24 horas consecutivas (PROPOSTO), toda partição agregada a partir de H1 tem marcador, esquema e granularidade iguais aos do lote?
+- Nenhuma hora ficou sem marcador além do atraso de até 2h que o lote já impõe (PREMISSA 6)?
+- Pelo menos uma reescrita por evento tardio foi concluída com o marcador regravado?
+- As consultas de polling do Sentinel não apresentaram erro novo (zero, PROPOSTO) em pelo menos um intervalo de polling (LACUNA 26)?
+- A comparação com a saída-sombra do lote tem diferença zero ou explicada (PROPOSTO)?
+- RISCO FASE 3 × Sentinel: nenhuma partição reescrita por evento tardio tem agregado contado em dobro, ausente ou com granularidade diferente (LACUNA 27)?
+- RISCO FASE 3 × Sentinel: nenhuma hora ficou sem marcador além de 2h por reaberturas sucessivas de partição?
+- RISCO FASE 3 × Sentinel: a LACUNA 34 foi respondida e o ramo (separado ou fundido) está registrado?
+- RISCO FASE 3 × Cerebro: no ramo separado, as tabelas de eventos transformados continuaram gravadas só pelo lote? No ramo fundido, a idade de reescrita ficou abaixo de 5h (LACUNA 33) e os checks da FASE 4 para o Cerebro foram incluídos?
+- RISCO FASE 3 × billing: no ramo separado, as tabelas de eventos não mudaram? No ramo fundido, H1 caiu depois de o billing do dia anterior ter terminado e longe do início do billing (LACUNA 25)?
+- O Gatilho da FASE 3 (PONTOS DE REVERSÃO) não disparou?
+- Todos os itens acima são sim? Qualquer não é NO-GO: não avançar. Se o Gatilho disparou, executar os passos de reversão.
+
+Passos de reversão:
+Gatilho: qualquer um destes, observado depois de H1: partição agregada sem marcador além de 2h do fim da hora (PREMISSA 6); diferença não explicada contra a saída-sombra do lote; esquema ou granularidade diferentes dos do lote; erro novo nas consultas de polling do Sentinel (zero tolerado, PROPOSTO); registro de propriedade com dois escritores ou nenhum para uma partição; reescrita por evento tardio sem marcador regravado.
+1. No próximo limite de hora, devolver ao lote a propriedade das tabelas agregadas. A hora aberta é concluída por quem a detém antes da troca. O lote volta a gravar nas tabelas reais e regrava as partições necessárias a partir do conteúdo já gravado e dos tardios do Relay (PREMISSA 24; LACUNA 10). A área-sombra do lote é encerrada e as partições gravadas pelo fluxo novo permanecem. Se a LACUNA 34 fundiu esta fase com a FASE 4, reverter a fase fundida pela mesma regra de limite de hora e seguir também os pontos da FASE 4.
+2. Reconciliar o Sentinel: comparar cada partição agregada a partir de H1 com a saída do lote na área-sombra e regravar pelo lote as divergentes (agregado em dobro, ausente ou com granularidade diferente; LACUNA 27). Procurar horas que ficaram sem marcador entre o gatilho e a troca. Cerebro e billing: nada, pois as tabelas de eventos não mudaram (PREMISSA 18). No ramo fundido, vale o que a FASE 4 define.
+3. Confirmar: o registro de propriedade mostra o lote como único escritor das agregadas depois do limite. Toda partição agregada a partir de H1 tem marcador, esquema e granularidade iguais aos do lote, dentro de 2h do fim da hora. Polling do Sentinel sem erro novo em pelo menos um intervalo de polling (LACUNA 26). Cerebro e billing sem alteração de comportamento.
+
+FASE 4 — Promoção das tabelas de eventos transformados (expõe Cerebro e billing)
+
+Pré-condições:
+- Condição de entrada: condição de saída da FASE 3 cumprida, com pelo menos um dia completo (PROPOSTO) de partições agregadas do fluxo novo.
+- O billing do dia anterior terminou (observável: execução concluída).
+- H2 é um limite de hora.
+- Nenhuma partição a partir de H2 existe ainda.
+- A FASE 3 passou no checklist go/no-go.
+- A LACUNA 34 permite separar as fases. Se não permitir, esta fase já foi executada fundida com a FASE 3 e não se repete.
+- LACUNAS a fechar antes de iniciar: as das fases anteriores, em especial LACUNA 25 (horário do billing), LACUNA 33 e LACUNA 34.
+- PREMISSAS das quais a fase depende: PREMISSA 8, PREMISSA 10, PREMISSA 11, PREMISSA 12, PREMISSA 13, PREMISSA 18, PREMISSA 19, PREMISSA 20, PREMISSA 22, PREMISSA 23, PREMISSA 24.
+
+Passos:
+1. Escolher H2 como início de hora no dia corrente, depois de o billing do dia anterior ter terminado (INFERÊNCIA 9) e longe do início do billing. O horário exato do billing é a LACUNA 25, então a hora exata de H2 fica PROPOSTO: meio do dia.
+2. Aplicar a mesma mecânica de propriedade da FASE 3: a partir de H2, o lote deixa de gravar as tabelas de eventos transformados e passa a gravar essas partições em área-sombra (PROPOSTO), condicionado à LACUNA 34.
+3. A partir de H2, o fluxo novo grava as tabelas de eventos transformados, com marcador só no fechamento da hora.
+4. Não tocar nenhuma partição do dia anterior (PREMISSA 11, PREMISSA 13).
+5. Concluir cada reescrita dentro de 5h do fim da hora do evento, a janela que o Cerebro relê (PREMISSA 19, PREMISSA 23; LACUNA 33).
+6. Definir o sinal que liga o início do billing ao fechamento das partições do fluxo novo, equivalente ao que existe hoje para o lote (PREMISSA 12). Decisão a tomar, com o horário de início do billing aberto na LACUNA 25.
+7. Manter esquema, colunas, granularidade, marcador e interface SQL das tabelas de eventos (PREMISSA 20). As agregadas seguem com o fluxo novo desde a FASE 3. As partições anteriores a H2 continuam do lote, que segue lendo o Relay e processando as 14 etapas.
+8. Antes de cada execução do billing sobre um dia que contém partições do fluxo novo, comparar essas partições com a saída-sombra do lote (diferença zero ou explicada, PROPOSTO) e conferir ausência de duplicados.
+9. Observar por 48 horas consecutivas (PROPOSTO). Medir a contagem indexada do Cerebro por partição, a idade máxima de reescrita e uma execução completa do billing.
+
+Checklist go/no-go:
+- Por 48 horas consecutivas (PROPOSTO), cada partição de eventos a partir de H2 tem marcador, esquema, colunas e granularidade iguais aos do lote e zero duplicados (PREMISSA 13)?
+- O Cerebro indexou cada partição dentro da janela de 5h, sem erro, com contagem indexada igual à da partição (PREMISSA 10, PREMISSA 19)?
+- A idade máxima de reescrita está medida e abaixo de 5h (LACUNA 33)?
+- Pelo menos uma execução completa do billing sobre um dia que contém partições do fluxo novo terminou sem exigir reprocessamento (PREMISSA 13), com diferença zero ou explicada contra a saída-sombra do lote (PROPOSTO)?
+- RISCO FASE 4 × Cerebro: mesmo com lotes falhos em sequência, nenhuma reescrita passou de 5h, e nenhum evento tardio ficou fora do índice (contagem indexada igual à da partição para toda partição reescrita)?
+- RISCO FASE 4 × billing: o sinal de início do billing para o fluxo novo está definido, e as 24 partições do dia anterior tinham marcador e não estavam em reescrita no início de cada execução do billing?
+- O Gatilho da FASE 4 (PONTOS DE REVERSÃO) não disparou?
+- Todos os itens acima são sim? Qualquer não é NO-GO: não avançar. Se o Gatilho disparou, executar os passos de reversão.
+
+Passos de reversão:
+Gatilho: qualquer um destes, depois de H2: partição de eventos com duplicados (PREMISSA 13), sem marcador além de 2h, ou com esquema, colunas ou granularidade diferentes; contagem indexada do Cerebro diferente da da partição, ou partição não indexada dentro da janela de 5h (PREMISSA 19); idade de reescrita medida a partir de 5h (LACUNA 33); atraso de consumo a partir de 2h (PROPOSTO: metade da retenção de 4h, PREMISSA 14); último marcador do dia ausente quando o billing deveria iniciar (LACUNA 25); execução do billing que exige reprocessamento.
+1. No próximo limite de hora, devolver ao lote a propriedade das tabelas de eventos transformados. A hora aberta é concluída por quem a detém antes da troca. O lote parte do conteúdo já gravado mais os tardios do Relay (PREMISSA 24; LACUNA 10) e encerra a área-sombra. Partições já lidas pelo billing nunca são reescritas (PREMISSA 13); só as do dia corrente voltam ao lote. Se a LACUNA 34 fundiu as FASES 3 e 4, reverter a fase fundida por esta mesma regra.
+2. Reconciliar o Cerebro: reindexação idempotente das partições que o lote regravou dentro da janela de 5h (PREMISSA 10) e comparação da contagem indexada com a da partição. A partição que passou da janela de 5h antes da reversão não é relida pelo Cerebro (LACUNA 16, INFERÊNCIA 5) e precisa de reindexação dirigida por partição (PROPOSTO). Reconciliar o billing: comparar as partições do fluxo novo já lidas com a saída-sombra do lote. Havendo diferença não explicada ou duplicado, reprocessar o relatório desse dia (PREMISSA 13), porque a partição lida não é reescrita. Sentinel: nada.
+3. Confirmar: propriedade das tabelas de eventos devolvida ao lote, com um único escritor por partição. Partições do dia corrente com marcador, esquema, colunas e granularidade iguais e zero duplicados. Cerebro sem lacuna nas últimas 5h e com contagens iguais. Billing seguinte sem reprocessamento. Sentinel sem erro novo.
+
+FASE 5 — Desligamento do lote (cron desativado, job mantido)
+
+Pré-condições:
+- Condição de entrada: condição de saída da FASE 4 cumprida.
+- Nenhuma partição dentro da janela de reescrita de 5h do Cerebro (PREMISSA 19) pertence ao lote.
+- O dia anterior já foi fechado e lido pelo billing (INFERÊNCIA 9).
+- O ponto em que o lote retomaria a leitura está documentado e ensaiado em sombra (LACUNA 32).
+- A FASE 4 passou no checklist go/no-go.
+- LACUNAS a fechar antes de iniciar: LACUNA 30, com LACUNA 29 e LACUNA 31 como insumos. As LACUNAS das fases anteriores seguem valendo.
+- PREMISSAS das quais a fase depende: PREMISSA 6, PREMISSA 9, PREMISSA 10, PREMISSA 12, PREMISSA 13, PREMISSA 14, PREMISSA 17, PREMISSA 19, PREMISSA 22, PREMISSA 23.
+
+Passos:
+1. Conferir a condição de entrada: nenhuma partição na janela de 5h pertence ao lote e o dia anterior foi fechado e lido pelo billing.
+2. Documentar e ensaiar em sombra o ponto em que o lote retomaria a leitura do Relay, incluindo a referência da retenção de 4h (chegada ou hora do evento). Decisão a tomar, com a LACUNA 32 aberta.
+3. Desativar o cron do forge-batch-ingest, mantendo o job implantado (PROPOSTO). O lote deixa de ler o Relay.
+4. Encerrar as áreas-sombra do lote.
+5. O fluxo novo passa a cuidar de todas as reescritas por evento tardio das partições que detém.
+6. Conferir que Sentinel, Cerebro e billing leem as mesmas tabelas, com o mesmo esquema, marcador e interface SQL, e que as partições gravadas até aqui permanecem como estão.
+7. Observar por 3 dias consecutivos (PROPOSTO), com 3 execuções do billing e pelo menos um fechamento de dia sem o lote.
+8. Fixar o candidato de bloco em uso como definitivo, conforme a LACUNA 30. Trocar o tamanho do bloco depois disso é ajuste de parâmetro, com a mesma condição de fechamento da hora dentro das 2h da PREMISSA 6 e da PREMISSA 9.
+
+Checklist go/no-go:
+- Por 3 dias consecutivos (PROPOSTO), com 3 execuções do billing, nenhuma partição ficou sem marcador além do atraso tolerado de 2h (PREMISSA 6, PREMISSA 9)?
+- O atraso de consumo ficou abaixo de 2h (PROPOSTO: metade da retenção de 4h, PREMISSA 14)?
+- Nenhuma execução do billing exigiu reprocessamento (PREMISSA 13)?
+- O Cerebro não mostra lacunas de partições?
+- Pelo menos um fechamento de dia ocorreu sem o lote?
+- RISCO FASE 5 × Sentinel: o ponto de retomada do lote está confirmado dentro da retenção de 4h do Relay e a referência dessa retenção está definida (LACUNA 32)?
+- RISCO FASE 5 × Cerebro: a idade máxima de reescrita ficou abaixo de 5h em todo o período, sem falhas consecutivas do fluxo novo que a empurrassem para fora da janela (LACUNA 33)?
+- RISCO FASE 5 × billing: em cada execução do billing, as 24 partições do dia anterior tinham marcador e não estavam em reescrita no início, com o fechamento do dia feito só pelo fluxo novo (LACUNA 25)?
+- O Gatilho da FASE 5 (PONTOS DE REVERSÃO) não disparou?
+- Todos os itens acima são sim? Qualquer não é NO-GO: não declarar o plano concluído. Se o Gatilho disparou, executar os passos de reversão.
+
+Passos de reversão:
+Gatilho: atraso de consumo a partir de 2h (PROPOSTO: metade da retenção de 4h, PREMISSA 14), antes de o ponto confirmado sair da retenção; partição sem marcador além de 2h (PREMISSA 6, PREMISSA 9); lacuna de partição no Cerebro; execução do billing que exige reprocessamento; idade de reescrita a partir de 5h (LACUNA 33).
+1. Reativar o cron e reposicionar a leitura do lote no ponto confirmado pelo fluxo novo (LACUNA 32), dentro da retenção de 4h do Relay (PREMISSA 14). Devolver a propriedade a partir do próximo limite de hora, com a hora aberta concluída por quem a detém antes da troca. As partições já lidas pelo billing não são reescritas (PREMISSA 13).
+2. Reconciliar: reler do Relay os eventos entre o ponto confirmado e o presente, com deduplicação dentro da partição (PREMISSA 2, PREMISSA 17). Eventos que saíram da retenção antes do reposicionamento não são recuperáveis e ficam registrados como lacuna, sem apoio para outra fonte no input. Sentinel: regravar os agregados das partições abertas. Cerebro: reindexar de forma idempotente as partições na janela de 5h (PREMISSA 10) e tratar à parte as que passaram dela (LACUNA 33). Billing: as partições já lidas permanecem; reprocessar o relatório de qualquer dia cuja partição lida divergir (PREMISSA 13).
+3. Confirmar: cron ativo, com ciclo e marcadores do lote dentro de 5 minutos (PROPOSTO) da linha de base de 3 dias da FASE 1. Posição de leitura do lote igual à confirmada pelo fluxo novo. Todas as partições com marcador dentro de 2h do fim da hora. Cerebro sem lacunas e com contagens iguais. Billing seguinte sem reprocessamento. Sentinel sem erro novo. O estado volta ao da condição de entrada (FASE 4).
+
+CONDIÇÕES DO PLANO:
+
+- PREMISSA 1: o forge-batch-ingest lê hoje os eventos acumulados do próprio Relay, e essa fonte pode ser lida ao mesmo tempo pelo lote e por um consumidor contínuo, sem interferência entre os dois. Vale para: FASE 1 (condição de entrada, Gatilho, passo 2); COMPATIBILIDADE FASE 1 com Sentinel, Cerebro e billing; o requisito de desenho 2 e o requisito de desenho 3 em todo o plano. Se for falsa: a FASE 1 não inicia. Se for desmentida durante a FASE 1, o Gatilho dispara e vale a reversão da FASE 1. Nenhuma fase seguinte inicia.
+- PREMISSA 2: no Relay a ordem vale só dentro de uma mesma partição, a entrega é ao-menos-uma-vez (pode haver duplicatas) e é possível reler eventos já consumidos dentro da retenção. Vale para: FASE 2 (passos 5 a 7), FASE 3 (go/no-go sobre agregado em dobro) e a reversão da FASE 5 (releitura do Relay); COMPATIBILIDADE FASE 3 com Sentinel. Se for falsa: a FASE 2 não inicia, porque a deduplicação e a releitura do Relay perdem base. A reversão da FASE 5 deixa de ser possível, então a FASE 5 não inicia.
+- PREMISSA 3: o Forge sobrescreve a partição horária inteira a cada lote, e a partição só vale como fechada quando o lote termina. Vale para: reconciliação das reversões da FASE 1 e da FASE 2 (o ciclo seguinte sobrescreve a partição); o contrato de partição fechada em todo o plano. Se for falsa: a reconciliação por sobrescrita do ciclo seguinte não vale. A FASE 2 não inicia até a reconciliação das reversões da FASE 1 e da FASE 2 ser redefinida.
+- PREMISSA 4: a maioria das 14 etapas opera por registro, e apenas as etapas finais (agregação e deduplicação) precisam da hora completa. Vale para: FASE 1 (passos 4 e 5) e FASE 2 (passos 1 e 2). Se for falsa: a FASE 1 não inicia como desenhada, porque a fronteira entre processamento por bloco e por hora (LACUNA 28) tem de ser redefinida antes.
+- PREMISSA 5: o Sentinel consulta as tabelas agregadas por SQL, em polling a cada poucos minutos, e assume partição horária fechada antes de considerar o dado final. Vale para: FASE 3 (posição da fase, go/no-go de polling). Se for falsa: a FASE 3 não inicia.
+- PREMISSA 6: o Sentinel tolera, nas tabelas agregadas, a defasagem que o lote atual já impõe, de até 2 horas entre o evento e sua aparição. Vale para: limite superior dos candidatos de bloco; checks de 2h da FASE 2, da FASE 3 e da FASE 5; COMPATIBILIDADE FASE 1 a FASE 3 com Sentinel. Se for falsa: a FASE 2 não inicia, porque os limites dos candidatos de bloco perdem base. Se for desmentida depois, os Gatilhos de marcador além de 2h disparam e vale a reversão da fase em curso.
+- PREMISSA 7: o Sentinel aceita agregados provisórios que são corrigidos depois, mas não tolera mudança de formato nem de granularidade das tabelas. Vale para: FASE 2 (mesmo esquema e granularidade nas tabelas-sombra); FASE 3 (agregados provisórios não são expostos). Se for falsa: a FASE 2 e a FASE 3 não iniciam até o critério de equivalência de esquema ser revalidado.
+- PREMISSA 8: o Cerebro lê os eventos transformados nas tabelas do warehouse, a cada hora, logo após o fechamento do lote, e espera lote fechado. Vale para: COMPATIBILIDADE FASE 1, FASE 2 e FASE 4 com Cerebro; posição da FASE 4. Se for falsa: a FASE 4 não inicia.
+- PREMISSA 9: o Cerebro tolera até 2 horas entre o evento e a indexação, que é o que o lote atual já entrega. Vale para: limite superior dos candidatos de bloco; checks de 2h da FASE 2, da FASE 4 e da FASE 5; COMPATIBILIDADE FASE 2 com Cerebro. Se for falsa: a FASE 2 não inicia. Se for desmentida depois, valem os Gatilhos de marcador além de 2h e a reversão da fase em curso.
+- PREMISSA 10: a indexação do Cerebro é idempotente por identificador do evento (reindexar o mesmo evento não corrompe o índice) e tolera eventos fora de ordem. Vale para: FASE 2 (chave de deduplicação); FASE 4 (go/no-go de contagem indexada e reversão); FASE 5 (reconciliação). Se for falsa: a FASE 4 não inicia. A reindexação das reversões da FASE 4 e da FASE 5 deixa de ser segura.
+- PREMISSA 11: os relatórios de billing da Pepper leem as 24 partições horárias fechadas do dia anterior, pela mesma interface SQL, e assumem partições completas e imutáveis. Vale para: FASE 4 (H2, partições do dia anterior intocadas); COMPATIBILIDADE com billing em todas as fases. Se for falsa: a FASE 4 não inicia.
+- PREMISSA 12: não há sobreposição entre o lote e o billing, porque os relatórios rodam só depois de o lote ter fechado todas as partições do dia anterior. Vale para: FASE 4 (sinal de início do billing) e FASE 5 (o fechamento do dia passa a depender só do fluxo novo); COMPATIBILIDADE com billing nas FASES 1, 2, 4 e 5. Se for falsa: a FASE 4 e a FASE 5 não iniciam.
+- PREMISSA 13: os relatórios de billing não toleram duplicados nem partição que muda depois de lida, e qualquer mudança em partição já lida exige reprocessar o relatório. Vale para: FASE 2 (zero duplicados); FASE 4 e FASE 5 (go/no-go, Gatilhos e reversões). Se for falsa: a FASE 4 não inicia, porque as regras de não reescrever partição lida e de reprocessar o relatório perdem base.
+- PREMISSA 14: o Relay retém os eventos por 4 horas. Vale para: o limite de atraso de consumo de 2h (PROPOSTO: metade da retenção); reversão da FASE 5; COMPATIBILIDADE FASE 5 com Sentinel. Se for falsa: o limite de 2h para o atraso de consumo (PROPOSTO) deixa de ter base e deve ser redefinido, e a FASE 5 não inicia, porque a reversão depende da retenção.
+- PREMISSA 15: o lote grava um marcador de sucesso na partição ao terminá-la, e Sentinel, Cerebro e billing só leem partições que já têm esse marcador. Vale para: FASE 2 (marcador-sombra só no fechamento); FASE 3 e FASE 4 (marcador só no fechamento da hora). Se for falsa: a FASE 2 não inicia, porque os dependentes poderiam ler dado parcial.
+- PREMISSA 16: a partição horária é definida pela hora do evento (event time), e não pela hora de ingestão. Vale para: FASE 1 (tabelas de preparação particionadas pela hora do evento) e FASE 2. Se for falsa: a FASE 1 não inicia como desenhada.
+- PREMISSA 17: evento tardio é incorporado no lote seguinte, que reescreve a partição daquela hora até o fechamento do dia, e a deduplicação é feita dentro da partição. Vale para: FASE 2 (passo 6); reconciliação da reversão da FASE 5. Se for falsa: a FASE 2 não inicia.
+- PREMISSA 18: o Sentinel lê as tabelas agregadas, e o Cerebro e os relatórios de billing leem as tabelas de eventos transformados, distintas das agregadas e compartilhadas entre os dois. Vale para: FASE 1 (nenhuma tabela lida é tocada); separação da FASE 3 e da FASE 4. Se for falsa: a FASE 1 não inicia, e a separação entre FASE 3 e FASE 4 deve ser reavaliada.
+- PREMISSA 19: o Cerebro delimita o que já indexou por partição e relê as partições das últimas 5 horas a cada execução, o que é seguro porque a indexação é idempotente. Vale para: FASE 2 (idade de reescrita abaixo de 5h); FASE 4 (indexação dentro da janela); FASE 5 (condição de entrada). Se for falsa: a FASE 4 não inicia.
+- PREMISSA 20: o Cerebro e os relatórios de billing também não toleram mudança de esquema, de colunas nem de granularidade das tabelas que leem. Vale para: FASE 2 (tabelas-sombra com o mesmo esquema); FASE 4 (esquema, colunas, granularidade e marcador inalterados). Se for falsa: a FASE 2 não inicia até o critério de equivalência ser revalidado, e a FASE 4 não inicia.
+- PREMISSA 21: ao reescrever uma partição que já tinha marcador de sucesso, o lote remove o marcador antes de começar a sobrescrita e só o regrava ao terminar, e os leitores ignoram partições sem marcador. Vale para: FASE 2 (passo 6) e FASE 3 (passo 6). Se for falsa: a FASE 3 não inicia, porque o Sentinel poderia ler partição em reescrita.
+- PREMISSA 22: nenhum evento chega com atraso maior que 2 horas depois do fim da sua hora de evento, e o fechamento do dia só ocorre depois desse limite, de modo que não existe evento tardio após o fechamento do dia. Vale para: FASE 2 (evento tardio de até 2h); FASE 4 (partições do dia anterior imutáveis); COMPATIBILIDADE FASE 4 e FASE 5 com billing. Se for falsa: a FASE 4 não inicia.
+- PREMISSA 23: reescritas de partição só ocorrem até 4 horas depois do fim da hora do evento (2h de atraso máximo, até 60min de espera pelo cron e ~40min de processamento), portanto sempre dentro da janela de 5 horas que o Cerebro relê, e não existem reescritas em partições mais antigas que isso. Vale para: FASE 2 (medição da idade de reescrita); FASE 4 (conclusão das reescritas em até 5h); FASE 5 (checks do Cerebro); COMPATIBILIDADE com Cerebro. Se for falsa: a FASE 4 e a FASE 5 não iniciam. O risco de reescrita fora da janela de 5h, já registrado na LACUNA 33, passa a ser a condição normal e não só o caso de falhas consecutivas.
+- PREMISSA 24: ao reescrever uma partição, o lote parte do conteúdo já gravado nela no warehouse e incorpora os eventos tardios lidos do Relay, sem reler do Relay a hora inteira. Vale para: FASE 2 (passo 6); reversões da FASE 3 e da FASE 4 (o lote assume a partição gravada pelo fluxo novo). Se for falsa: as reversões da FASE 3 e da FASE 4 não são possíveis como escritas, então a FASE 3 não inicia (requisito de desenho 3).
+
+LACUNAS A FECHAR ANTES DE EXECUTAR:
+
+- LACUNA 1 (BLOQUEANTE): o cenário não diz de onde o forge-batch-ingest lê os eventos hoje, nem se o Relay pode ser lido ao mesmo tempo pelo lote e por um consumidor contínuo sem interferência. Decisão que depende dela: se o fluxo contínuo pode rodar em paralelo ao lote e se é possível voltar ao lote (requisitos de desenho 2 e 3). Coberta por: PREMISSA 1. Fechar antes de: início do plano
+- LACUNA 2 (BLOQUEANTE): o cenário não descreve ordenação, garantia de entrega nem possibilidade de reler eventos do Relay. Decisão que depende dela: como tratar duplicados e reordenação no fluxo contínuo e se um passo pode ser refeito ao voltar atrás. Coberta por: PREMISSA 2. Fechar antes de: início do plano
+- LACUNA 3 (BLOQUEANTE): o cenário não informa a retenção do Relay. Decisão que depende dela: até quando um lote atrasado ou falho, ou uma reversão, consegue reler eventos. Coberta por: PREMISSA 14. Fechar antes de: início do plano
+- LACUNA 4 (BLOQUEANTE): o cenário diz só "partições por hora"; não diz como o Forge escreve a partição nem quando ela vale como fechada. Decisão que depende dela: como blocos pequenos coexistem com partições que os dependentes assumem fechadas. Coberta por: PREMISSA 3. Fechar antes de: início do plano
+- LACUNA 5 (BLOQUEANTE): o cenário não diz como o fechamento é sinalizado aos leitores, nem o que eles veem durante uma reescrita ou uma falha. Decisão que depende dela: como rastrear trabalho falho ou pendente e evitar que os dependentes leiam dado parcial. Coberta por: PREMISSA 15, PREMISSA 21. Fechar antes de: início do plano
+- LACUNA 6 (BLOQUEANTE): o cenário não diz se a partição horária segue a hora do evento ou a hora de ingestão. Decisão que depende dela: em qual partição cai cada bloco pequeno e como eventos tardios chegam à partição certa. Coberta por: PREMISSA 16. Fechar antes de: início do plano
+- LACUNA 7 (BLOQUEANTE): o cenário não diz como o evento tardio é tratado nem onde se deduplica. Decisão que depende dela: se o fluxo novo precisa reescrever partições e como evitar duplicados. Coberta por: PREMISSA 17. Fechar antes de: FASE 2
+- LACUNA 8 (BLOQUEANTE): o cenário não informa o atraso máximo de um evento nem se pode haver evento tardio após o fechamento do dia. Decisão que depende dela: até quando as partições do dia podem mudar, o que define se o billing lê partições estáveis. Coberta por: PREMISSA 22. Fechar antes de: FASE 2
+- LACUNA 9 (BLOQUEANTE): o cenário não diz até quando as partições são reescritas nem se isso cabe na janela de releitura do Cerebro. Decisão que depende dela: se o Cerebro enxerga todas as reescritas. Coberta por: PREMISSA 23. Fechar antes de: FASE 2
+- LACUNA 10 (BLOQUEANTE): o cenário não diz de que conteúdo o lote parte ao reescrever uma partição: o já gravado ou a releitura da hora inteira. Decisão que depende dela: se o lote consegue assumir uma partição gravada por outro fluxo, ou seja, se a reversão é possível. Coberta por: PREMISSA 24. Fechar antes de: FASE 2
+- LACUNA 11 (BLOQUEANTE): o cenário não diz quais tabelas cada dependente lê (agregadas ou transformadas) nem quais são compartilhadas. Decisão que depende dela: quais saídas o fluxo novo precisa manter e quais dependentes são afetados juntos. Coberta por: PREMISSA 18. Fechar antes de: início do plano
+- LACUNA 12 (BLOQUEANTE): Sentinel: o cenário não diz a interface de leitura, quando lê nem se assume partição fechada. Decisão que depende dela: quando o fluxo novo pode expor dado ao Sentinel. Coberta por: PREMISSA 5. Fechar antes de: FASE 3
+- LACUNA 13 (BLOQUEANTE): Sentinel: o cenário não diz o que quebra se a saída mudar. Decisão que depende dela: se o fluxo novo pode alterar formato ou granularidade das tabelas agregadas. Coberta por: PREMISSA 7. Fechar antes de: FASE 2
+- LACUNA 14 (BLOQUEANTE): Cerebro: o cenário não diz onde nem quando ele lê os eventos transformados, nem se espera lote fechado. Decisão que depende dela: quando o fluxo novo pode expor eventos ao Cerebro. Coberta por: PREMISSA 8. Fechar antes de: início do plano
+- LACUNA 15 (BLOQUEANTE): Cerebro: o cenário não diz como ele tolera duplicados, eventos fora de ordem e reindexação. Decisão que depende dela: se o fluxo contínuo pode entregar eventos repetidos ou fora de ordem. Coberta por: PREMISSA 10. Fechar antes de: FASE 2
+- LACUNA 16 (BLOQUEANTE): Cerebro: o cenário não diz como ele delimita o que já indexou nem quais partições relê. Decisão que depende dela: se partições reescritas e novas chegam ao índice. Coberta por: PREMISSA 19. Fechar antes de: FASE 2
+- LACUNA 17 (BLOQUEANTE): Cerebro e billing: o cenário não diz o que quebra se esquema, colunas ou granularidade das tabelas de eventos mudarem. Decisão que depende dela: se o fluxo novo pode alterar essas tabelas. Coberta por: PREMISSA 20. Fechar antes de: FASE 2
+- LACUNA 18 (BLOQUEANTE): billing: o cenário não diz onde nem como ele lê, nem se assume partições completas e imutáveis. Decisão que depende dela: quando o fluxo novo pode alterar partições do dia anterior. Coberta por: PREMISSA 11. Fechar antes de: início do plano
+- LACUNA 19 (BLOQUEANTE): billing: o cenário não diz se há sobreposição entre o billing e o lote. Decisão que depende dela: se o billing pode ler partições ainda sendo escritas. Coberta por: PREMISSA 12. Fechar antes de: início do plano
+- LACUNA 20 (BLOQUEANTE): billing: o cenário não diz como ele tolera duplicados e partição que muda depois de lida. Decisão que depende dela: se qualquer reescrita de partição já lida é admissível. Coberta por: PREMISSA 13. Fechar antes de: FASE 2
+- LACUNA 21 (BLOQUEANTE): o cenário não diz quais tipos de etapa das 14 operam por registro e quais exigem a hora completa. Decisão que depende dela: quais etapas podem processar bloco a bloco e quais dependem da partição horária. Coberta por: PREMISSA 4. Fechar antes de: início do plano
+- LACUNA 22 (NÃO-BLOQUEANTE): Sentinel: o cenário não diz o frescor necessário nem se tolera dado provisório. Decisão que depende dela: o atraso admissível do fluxo novo e a aceitação de agregados provisórios. Coberta por: PREMISSA 6, PREMISSA 7. Fechar antes de: início do plano
+- LACUNA 23 (NÃO-BLOQUEANTE): Cerebro: o cenário não diz o frescor necessário. Decisão que depende dela: o atraso admissível até a indexação. Coberta por: PREMISSA 9. Fechar antes de: início do plano
+- LACUNA 24 (NÃO-BLOQUEANTE): billing: o cenário não diz o frescor necessário. Decisão que depende dela: se as partições do dia anterior precisam estar prontas em algum horário. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 1
+- LACUNA 25 (NÃO-BLOQUEANTE): o cenário diz só "de madrugada": faltam o horário exato do billing e o do fechamento do dia. Decisão que depende dela: a folga entre o fim das reescritas e o início do billing. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 1
+- LACUNA 26 (NÃO-BLOQUEANTE): Sentinel: falta o intervalo exato do polling ("poucos minutos" não é número). Decisão que depende dela: a frequência com que mudanças na tabela são vistas. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 3
+- LACUNA 27 (NÃO-BLOQUEANTE): Sentinel: o cenário não diz como ele tolera duplicados e reordenação nas tabelas agregadas. Decisão que depende dela: se agregados com repetição são aceitáveis em algum momento. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 3
+- LACUNA 28 (NÃO-BLOQUEANTE): faltam quantas e quais das 14 etapas são as finais, de agregação e deduplicação. Decisão que depende dela: a fronteira entre processamento por bloco e processamento por hora. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 1
+- LACUNA 29 (NÃO-BLOQUEANTE): falta o volume de eventos do Relay (por hora e em pico). Decisão que depende dela: o dimensionamento do bloco, que cabe ao link 2. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 2
+- LACUNA 30 (NÃO-BLOQUEANTE): falta o atraso evento-até-tabela que o fluxo novo deve entregar. O cenário diz só "pequenos blocos". Decisão que depende dela: o dimensionamento do bloco, que cabe ao link 2. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 5
+- LACUNA 31 (NÃO-BLOQUEANTE): os ~40min valem só para o volume habitual. Faltam o tempo de processamento por volume, inclusive para volume dobrado e para blocos pequenos, e o comportamento caso um lote passe de 60min. Decisão que depende dela: a capacidade necessária e o dimensionamento do bloco, que cabe ao link 2. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 2
+- LACUNA 32 (NÃO-BLOQUEANTE): faltam onde o lote guarda sua posição de leitura no Relay e a referência da retenção de 4h (chegada ou hora do evento). Decisão que depende dela: quantos ciclos falhos seguidos ainda são recuperáveis e como retomar uma leitura. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 1
+- LACUNA 33 (NÃO-BLOQUEANTE): conflito da PREMISSA 23 com o FATO 4, pela INFERÊNCIA 5. Falta a idade máxima de uma reescrita quando lotes falham em sequência, que pode passar de 4h e, com duas falhas, da janela de 5h do Cerebro. Decisão que depende dela: se a janela de releitura do Cerebro basta com falhas consecutivas. Ajusta parâmetro (janela e número de falhas toleradas), então o link 2 pode carregá-la como condição. Coberta por: nenhuma PREMISSA. Fechar antes de: FASE 2
+- LACUNA 34 (NÃO-BLOQUEANTE): o cenário não diz se o forge-batch-ingest pode deixar de gravar, ou gravar em outro destino, só parte das tabelas ou só as partições a partir de uma hora de corte, mantendo as demais etapas e gravações. Decisão que depende dela: se a promoção das tabelas agregadas (Sentinel) e a das tabelas de eventos transformados (Cerebro e billing) podem ser fases separadas; se não puder, as FASES 3 e 4 se fundem e expõem os três dependentes juntos, ainda com reversão por limite de hora. Coberta por: nenhuma PREMISSA. (criada no elo 2) Fechar antes de: FASE 3
+
+RISCOS RESIDUAIS:
+
+- Risco: o consumidor atrasa o lote e o último marcador do dia atrasa; o billing inicia com partição do dia anterior sem marcador, e os 5 minutos PROPOSTO não têm apoio contra uma folga desconhecida. Fases: FASE 1. Origem: COMPATIBILIDADE FASE 1 × relatórios de billing da Pepper (RISCO); LACUNA 24, LACUNA 25. Mitigação no plano: check RISCO FASE 1 × billing do checklist da FASE 1; Gatilho e passos de reversão da FASE 1.
+- Risco: o lote atrasa por disputa de capacidade com os jobs-sombra e a hora fica sem marcador além das 2h toleradas pelo Sentinel. Fases: FASE 2. Origem: COMPATIBILIDADE FASE 2 × Sentinel (RISCO); LACUNA 31. Mitigação no plano: check RISCO FASE 2 × Sentinel; passo 12 e Gatilho da FASE 2, com reversão.
+- Risco: o lote atrasa e o Cerebro fica sem partição na hora esperada, com indexação atrasada além de 2h. Fases: FASE 2. Origem: COMPATIBILIDADE FASE 2 × Cerebro (RISCO); LACUNA 31. Mitigação no plano: check RISCO FASE 2 × Cerebro; Gatilho e reversão da FASE 2.
+- Risco: o billing lê o dia anterior com partição ainda sem marcador ou em reescrita, por disputa de capacidade e folga desconhecida. Fases: FASE 2. Origem: COMPATIBILIDADE FASE 2 × relatórios de billing da Pepper (RISCO); LACUNA 25, LACUNA 31. Mitigação no plano: check RISCO FASE 2 × billing; Gatilho e reversão da FASE 2.
+- Risco: agregado contado em dobro na reescrita por evento tardio, hora sem marcador além de 2h por reaberturas sucessivas, ou fusão com a FASE 4 se a LACUNA 34 não permitir separar. Fases: FASE 3. Origem: COMPATIBILIDADE FASE 3 × Sentinel (RISCO); LACUNA 27, LACUNA 28, LACUNA 34. Mitigação no plano: os três checks RISCO FASE 3 × Sentinel; passos 1, 6 e 7 da FASE 2 (decisões a tomar); Gatilho e reversão da FASE 3. A definição de reagregação e a de cadência de reabertura seguem como decisões em aberto até serem tomadas.
+- Risco: no ramo fundido, o Cerebro recebe partição reescrita fora da janela de 5h ou com duplicados, sem a prova da mecânica de propriedade só com o Sentinel. Fases: FASE 3 (ramo fundido). Origem: COMPATIBILIDADE FASE 3 × Cerebro (RISCO); LACUNA 33, LACUNA 34. Mitigação no plano: check RISCO FASE 3 × Cerebro; passo 1 da FASE 3; Gatilho e reversão da FASE 3 e da FASE 4.
+- Risco: no ramo fundido, reprocessamento de relatório de billing por corte mal posicionado. Fases: FASE 3 (ramo fundido). Origem: COMPATIBILIDADE FASE 3 × relatórios de billing da Pepper (RISCO); LACUNA 25, LACUNA 34. Mitigação no plano: check RISCO FASE 3 × billing; passo 1 da FASE 3; reconciliação do billing na reversão da FASE 4.
+- Risco: com lotes falhos em sequência, a idade de reescrita passa de 5h, e uma reescrita fora da janela nunca é indexada: evento tardio ausente do índice sem erro visível. Fases: FASE 4. Origem: COMPATIBILIDADE FASE 4 × Cerebro (RISCO); INFERÊNCIA 5, LACUNA 33. Mitigação no plano: check RISCO FASE 4 × Cerebro; Gatilho de idade de reescrita a partir de 5h; reindexação dirigida por partição (PROPOSTO) na reversão da FASE 4.
+- Risco: o billing lê um dia com partição sem marcador ou depois reescrita, e só o reprocessamento do relatório conserta, pois a reversão não reescreve partição já lida. Fases: FASE 4. Origem: COMPATIBILIDADE FASE 4 × relatórios de billing da Pepper (RISCO); LACUNA 25. Mitigação no plano: passo 8 e check RISCO FASE 4 × billing; reprocessamento previsto na reversão da FASE 4. O reprocessamento do relatório continua necessário se a leitura errada já ocorreu.
+- Risco: sem o lote não há contingência. Se o fluxo novo parar, as horas ficam sem marcador além de 2h, e agregados ficam sem eventos que saíram da retenção antes da reversão. Fases: FASE 5. Origem: COMPATIBILIDADE FASE 5 × Sentinel (RISCO); LACUNA 32, PREMISSA 14. Mitigação no plano: passo 2 e check RISCO FASE 5 × Sentinel; Gatilho de atraso de consumo e reversão da FASE 5. Os eventos que saíram da retenção não são recuperáveis (sem mitigação no plano).
+- Risco: com o lote desligado, uma falha consecutiva do fluxo novo atrasa uma reescrita para além das 5h do Cerebro, e a reversão não a recoloca na janela. Fases: FASE 5. Origem: COMPATIBILIDADE FASE 5 × Cerebro (RISCO); LACUNA 33. Mitigação no plano: check RISCO FASE 5 × Cerebro; tratamento à parte das partições fora da janela na reversão da FASE 5.
+- Risco: o fechamento do dia passa a depender só do fluxo novo, e o billing inicia com partição sem marcador ou em reescrita (horário desconhecido), exigindo reprocessar o relatório. Fases: FASE 5. Origem: COMPATIBILIDADE FASE 5 × relatórios de billing da Pepper (RISCO); LACUNA 19, LACUNA 25. Mitigação no plano: sinal de início do billing (passo 6 da FASE 4); check RISCO FASE 5 × billing; reprocessamento na reversão da FASE 5.
+- Risco: a escolha da granularidade do bloco continua aberta. Os três candidatos de 1 a 5, 5 a 15 e 15 a 30 minutos são PROPOSTO, e o de 15 a 30 minutos pode atrasar o fechamento da hora. Fases: FASE 1, FASE 2, FASE 5. Origem: FASES, Granularidade (PROPOSTO); LACUNA 29, LACUNA 30, LACUNA 31. Mitigação no plano: passo 8 da FASE 1 (medição em sombra); check de atraso evento até partição-sombra da FASE 2; fixação em FASE 5.
+- Risco: planos que repousam em INFERÊNCIA 6 e INFERÊNCIA 7, ou seja, o Sentinel não enxerga partição em reescrita e assume partição fechada com marcador e esquema estável. Fases: FASE 2, FASE 3. Origem: INFERÊNCIA 6, INFERÊNCIA 7. Mitigação no plano: marcador só no fechamento e remoção do marcador na reescrita (FASE 2 passos 4 e 6; FASE 3 passos 5 e 6); checks de marcador e esquema da FASE 3.
+- Risco: a deduplicação antes do marcador repousa na INFERÊNCIA 8 (duplicados do Relay não chegam às tabelas lidas), com chave por identificador do evento PROPOSTO. Fases: FASE 2, FASE 4. Origem: INFERÊNCIA 8. Mitigação no plano: check de zero duplicados na FASE 2 e na FASE 4.
+- Risco: o posicionamento de H2 e a condição de entrada da FASE 5 repousam na INFERÊNCIA 9 (o billing só lê o dia anterior depois de terminadas as reescritas desse dia). Fases: FASE 4, FASE 5. Origem: INFERÊNCIA 9; LACUNA 25. Mitigação no plano: condição de entrada da FASE 4 (billing do dia anterior terminou) e da FASE 5; sem horário exato do billing, H2 fica PROPOSTO (meio do dia).
+- Risco: a separação entre FASE 3 e FASE 4 repousa na INFERÊNCIA 10 (Cerebro e billing compartilham as tabelas de eventos) e na LACUNA 34. Fases: FASE 3, FASE 4. Origem: INFERÊNCIA 10; LACUNA 34. Mitigação no plano: passo 1 da FASE 3 e pré-condições da FASE 4.
+- Risco: os limites de tempo e de contagem PROPOSTO da FASE 1 não estão validados: linha de base de 3 dias, tolerância de 5 minutos, janela de 24 horas, atraso de consumo abaixo de 2h, diferença zero ou explicada, posição de leitura própria e tabelas de preparação. Fases: FASE 1 e todas as que reusam esses limites nos Gatilhos. Origem: FASE 1 (PROPOSTO). Mitigação no plano: checklist da FASE 1, que mede e registra esses valores.
+- Risco: os valores PROPOSTO da FASE 2 não estão validados: tabelas-sombra, chave de deduplicação por identificador do evento, janela de 48 horas, pelo menos um fechamento de dia, pelo menos uma hora reescrita e decisão de abandonar. Fases: FASE 2. Origem: FASE 2 (PROPOSTO). Mitigação no plano: checklist da FASE 2.
+- Risco: os valores PROPOSTO da FASE 3 e da FASE 4 não estão validados: área-sombra do lote, registro de propriedade, janela de 24 horas, erro novo igual a zero, H2 ao meio do dia, pelo menos um dia completo de agregadas, janela de 48 horas e reindexação dirigida por partição. Fases: FASE 3, FASE 4. Origem: FASE 3 e FASE 4 (PROPOSTO). Mitigação no plano: checklists da FASE 3 e da FASE 4. Sem mitigação no plano para o valor exato de H2, que depende da LACUNA 25.
+- Risco: os valores PROPOSTO da FASE 5 não estão validados: cron desativado com job mantido e janela de 3 dias com 3 execuções do billing. Fases: FASE 5. Origem: FASE 5 (PROPOSTO). Mitigação no plano: checklist da FASE 5.

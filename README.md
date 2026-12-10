@@ -20,12 +20,6 @@ Use o slash command [`/catalogar`](./.claude/commands/catalogar.md) passando o t
 
 ## Categorias
 
-### [Desenvolvimento](./desenvolvimento/)
-
-Escrita, revisão e refatoração de código, design de APIs e arquitetura, debugging, testes e documentação técnica.
-
-_Nenhum prompt cadastrado ainda._
-
 ### [DevOps](./devops/)
 
 Pipelines de CI/CD, containers, orquestração, infraestrutura como código, observabilidade, SRE e segurança operacional.
@@ -40,24 +34,6 @@ Pipelines de CI/CD, containers, orquestração, infraestrutura como código, obs
 - [migracao-forge-04-plano-executavel](./devops/migracao-forge-04-plano-executavel/) — Consolida as fases verificadas em um plano executável e reversível, com checklist go/no-go e reversão por fase, mais condições, lacunas a fechar e riscos residuais, e devolve PRONTO ou BLOQUEADO.
 - [geracao-de-networkpolicy](./devops/geracao-de-networkpolicy/) — Transforma um manifesto NetworkPolicy permissivo em objetos restritivos que aplicam as regras de segurança e o mapa de serviços.
 - [verificacao-de-networkpolicy](./devops/verificacao-de-networkpolicy/) — Audita uma NetworkPolicy contra as regras e o mapa de serviços com perguntas de verificação independentes e corrige apenas as falhas comprovadas.
-
-### [Produtividade](./produtividade/)
-
-Organização pessoal, gestão de tempo e tarefas, rotina, hábitos, foco e decisões sobre fluxo de trabalho individual.
-
-_Nenhum prompt cadastrado ainda._
-
-### [Finanças](./financas/)
-
-Orçamento, investimentos, planejamento financeiro, impostos e apoio a decisões financeiras.
-
-_Nenhum prompt cadastrado ainda._
-
-### [Criação de Conteúdo](./criacao-conteudo/)
-
-Roteiros, artigos, posts para redes sociais, material didático e copy de divulgação.
-
-_Nenhum prompt cadastrado ainda._
 
 <!--
 Ao adicionar um prompt, substituir "Nenhum prompt cadastrado ainda" pela lista:

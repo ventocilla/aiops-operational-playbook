@@ -17,8 +17,8 @@ Entram aqui prompts relacionados a:
 
 ## Fora de escopo
 
-- Escrita de código de aplicação → usar `desenvolvimento/`.
-- Conteúdo educacional sobre DevOps (aulas, artigos, vídeos) → usar `criacao-conteudo/`.
+- Escrita de código de aplicação.
+- Conteúdo educacional sobre DevOps (aulas, artigos, vídeos).
 
 ## Prompts
 

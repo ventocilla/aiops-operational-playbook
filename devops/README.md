@@ -23,3 +23,4 @@ Entram aqui prompts relacionados a:
 ## Prompts
 
 - [triagem-de-pods](./triagem-de-pods/) — Recebe um snapshot do cluster (get, describe e logs) e devolve a triagem dos pods problemáticos com causa provável, confiança e próxima ação.
+- [nota-de-triagem](./nota-de-triagem/) — Transforma um alerta bruto de monitoramento em uma nota de triagem de cinco linhas com impacto, hipótese, ação imediata e escalonamento.

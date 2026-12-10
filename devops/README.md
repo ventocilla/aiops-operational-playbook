@@ -28,3 +28,4 @@ Entram aqui prompts relacionados a:
 - [estrategia-de-backpressure](./estrategia-de-backpressure/) — Recebe o estado de um sistema de filas ou eventos e suas restrições, compara estratégias de backpressure numa matriz de decisão e recomenda uma, com confiança e riscos.
 - [migracao-forge-01-diagnostico](./migracao-forge-01-diagnostico/) — Descreve o estado de um pipeline em lote e o consumo de cada dependente, separando fatos, inferências, lacunas e premissas, e devolve PRONTO ou BLOQUEADO.
 - [migracao-forge-02-fases](./migracao-forge-02-fases/) — Projeta fases incrementais e reversíveis de migração a partir do diagnóstico do elo 1, com a ordem definida pelas restrições dos dependentes, e devolve PRONTO ou BLOQUEADO.
+- [migracao-forge-03-verificacao-e-reversao](./migracao-forge-03-verificacao-e-reversao/) — Verifica a compatibilidade de cada fase com cada dependente e define os pontos de reversão de cada fase, sem alterar as fases, e devolve PRONTO ou BLOQUEADO.

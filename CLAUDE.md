@@ -35,7 +35,7 @@ Use o slash command [`/catalogar`](./.claude/commands/catalogar.md) sempre que p
 2. Se criar categoria nova, adicionar um `README.md` na raiz da categoria explicando o escopo dela.
 3. Nomear a pasta do prompt descrevendo o *resultado*, não a técnica (ex.: `revisar-pr` é melhor que `prompt-chain-of-thought`).
 4. Manter o **texto do prompt** autocontido — não referenciar o `README.md` nem outros arquivos do repo, pois o prompt será extraído do contexto. Essa regra se aplica ao corpo do prompt; o frontmatter é parte da estrutura e não viola a autocontenção.
-5. Quando a tarefa for uma cadeia de prompts (a saída de um elo é a entrada do próximo), criar uma pasta por elo, com prefixo numérico que preserva a ordem (ex.: `migracao-forge-01-diagnostico`). O README de cada elo informa a posição na cadeia e qual placeholder recebe a saída do elo anterior.
+5. Quando a tarefa for uma cadeia de prompts (a saída de um elo é a entrada do próximo), criar uma pasta por elo, com prefixo numérico que preserva a ordem (ex.: `migracao-forge-01-diagnostico`). O README de cada elo informa a posição na cadeia e qual placeholder recebe a saída do elo anterior. As evidências compartilhadas da cadeia (curadoria, meta-prompt, entradas e histórico de versões) ficam em `evidencias/` do primeiro elo, e os READMEs dos demais elos apontam para lá; cada elo guarda em `evidencias/runs/` só as próprias execuções.
 
 ## Convenções de conteúdo
 

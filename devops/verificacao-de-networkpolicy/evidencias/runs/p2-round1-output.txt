@@ -1,0 +1,151 @@
+\=== VERIFICATION REPORT ===\
+\
+B1. Are namespaceSelector and podSelector combined within the same peer list item for every ingress and egress rule?\
+VERDICT: PASS\
+EVIDENCE: "    - from:", "          namespaceSelector:", "          podSelector:"; "    - to:", "          namespaceSelector:", "          podSelector:". All five peers use this structure.\
+FIX: None.\
+\
+B2. Does every port explicitly declare its protocol, including both TCP and UDP for internal DNS where required?\
+VERDICT: FAIL\
+EVIDENCE: "      ports:", "        - port: 5432", "        - port: 9200", "        - port: 53". All three entries omit protocol, which defaults to TCP; DNS consequently lacks UDP.\
+FIX: Explicitly add TCP for Forge and Cerebro and both UDP and TCP for DNS port 53. Re-check: PASS; all entries now declare protocols, and DNS supports both required transports.\
+\
+B3. Is namespace-wide default-deny implemented as a separate object covering ingress and egress for every pod?\
+VERDICT: PASS\
+EVIDENCE: "  name: sentinel-default-deny", "  namespace: sentinel-prod", "  podSelector: {}", "    - Ingress", "    - Egress", "  ingress: []", "  egress: []".\
+FIX: None.\
+\
+B4. Do namespace selectors use permitted labels, with ASSUMPTION comments for kubernetes.io/metadata.name?\
+VERDICT: PASS\
+EVIDENCE: "              kubernetes.io/metadata.name: relay-prod", "              kubernetes.io/metadata.name: edge", "              kubernetes.io/metadata.name: forge-prod", "              kubernetes.io/metadata.name: cerebro-prod", "              kubernetes.io/metadata.name: kube-system". Each corresponding peer has an ASSUMPTION: comment identifying its namespace.\
+FIX: None; cluster label verification remains an explicitly documented assumption.\
+\
+B5. Are unspecified ingress ports omitted and documented with GAP comments rather than invented?\
+VERDICT: PASS\
+EVIDENCE: "    # Allow Relay pods in relay-prod to send events to Sentinel. GAP: Relay ingress port was not provided and should be restricted when confirmed.", "    # Allow the platform API gateway pods in edge to access Sentinel. GAP: API gateway ingress port was not provided and should be restricted when confirmed."\
+FIX: None; the two documented ingress-port gaps remain unresolved.\
+\
+B6. Does every allow policy select only the intended Sentinel pods?\
+VERDICT: PASS\
+EVIDENCE: "  name: sentinel-allowed-flows", "  podSelector:", "    matchLabels:", "      app: sentinel".\
+FIX: None.\
+\
+B7. Are allow-all rules and empty peers absent, with object header comments and legitimate-flow comments on every rule?\
+VERDICT: PASS\
+EVIDENCE: "# Explicit namespace-wide default-deny for all ingress and egress traffic in sentinel-prod.", "# Least-privilege policy allowing only the legitimate Sentinel ingress and egress flows defined by the security rules.", "    # Allow Relay pods in relay-prod to send events to Sentinel. GAP: Relay ingress port was not provided and should be restricted when confirmed.", "    # Allow Sentinel to reach the Forge warehouse on port 5432.". The remaining ingress and egress rules also have flow-specific comments; no empty allow peer exists.\
+FIX: None.\
+\
+B8. Are namespaces, labels, services, ports and flows restricted to the supplied authorized identifiers?\
+VERDICT: PASS\
+EVIDENCE: "      app: sentinel", "              app: relay", "              app: api-gateway", "              app: forge", "              app: cerebro", "              k8s-app: kube-dns", "        - port: 5432", "        - port: 9200", "        - port: 53". Namespace selectors also use only the five authorized namespace names.\
+FIX: None.\
+\
+E1. Within the supplied policy set, do non-Sentinel pods remain isolated despite the separate allow policy?\
+VERDICT: PASS\
+EVIDENCE: "  name: sentinel-default-deny", "  podSelector: {}", "  ingress: []", "  egress: []", "  name: sentinel-allowed-flows", "      app: sentinel".\
+FIX: None; only Sentinel-labeled pods receive the documented exceptions within this policy set.\
+\
+E2. Can safe, specific destination-port restrictions for both Sentinel ingress flows be established from the supplied inputs?\
+VERDICT: UNVERIFIABLE\
+EVIDENCE: "    - from:", "              app: relay", "    - from:", "              app: api-gateway", "  egress:". Neither ingress rule declares a ports block, and the service map supplies neither destination port.\
+FIX: None; preserve both authorized peer restrictions and existing GAP comments. Exact ingress-port restrictions require additional service information.\
+\
+E3. Are Forge and Cerebro destinations isolated into separate rules so one backend cannot inherit the other's allowed destination port?\
+VERDICT: PASS\
+EVIDENCE: "              app: forge", "      ports:", "        - port: 5432", "              app: cerebro", "      ports:", "        - port: 9200".\
+FIX: None; both backend-specific destination restrictions remain intact.\
+\
+E4. Can additional policies elsewhere in the namespace that might grant broader Sentinel access be ruled out?\
+VERDICT: UNVERIFIABLE\
+EVIDENCE: "  name: sentinel-default-deny", "  name: sentinel-allowed-flows". These identify the two supplied objects but do not establish that no additional policies exist in the cluster.\
+FIX: None; inspect other applied policies in sentinel-prod before claiming cluster-wide least-privilege enforcement.\
+\
+\
+\=== REVISED POLICY ===
+
+\
+\# Explicit namespace-wide default-deny for all ingress and egress traffic in sentinel-prod.\
+apiVersion: networking.k8s.io/v1\
+kind: NetworkPolicy\
+metadata:\
+&#x20; name: sentinel-default-deny\
+&#x20; namespace: sentinel-prod\
+spec:\
+&#x20; podSelector: {}\
+&#x20; policyTypes:\
+&#x20;   \- Ingress\
+&#x20;   \- Egress\
+&#x20; ingress: []\
+&#x20; egress: []\
+\---\
+\# Least-privilege policy allowing only the legitimate Sentinel ingress and egress flows defined by the security rules.\
+apiVersion: networking.k8s.io/v1\
+kind: NetworkPolicy\
+metadata:\
+&#x20; name: sentinel-allowed-flows\
+&#x20; namespace: sentinel-prod\
+spec:\
+&#x20; podSelector:\
+&#x20;   matchLabels:\
+&#x20;     app: sentinel\
+&#x20; policyTypes:\
+&#x20;   \- Ingress\
+&#x20;   \- Egress\
+&#x20; ingress:\
+&#x20;   \# Allow Relay pods in relay-prod to send events to Sentinel. GAP: Relay ingress port was not provided and should be restricted when confirmed.\
+&#x20;   \- from:\
+&#x20;       \- # ASSUMPTION: kubernetes.io/metadata.name=relay-prod must be confirmed in the cluster.\
+&#x20;         namespaceSelector:\
+&#x20;           matchLabels:\
+&#x20;             kubernetes.io/metadata.name: relay-prod\
+&#x20;         podSelector:\
+&#x20;           matchLabels:\
+&#x20;             app: relay\
+&#x20;   \# Allow the platform API gateway pods in edge to access Sentinel. GAP: API gateway ingress port was not provided and should be restricted when confirmed.\
+&#x20;   \- from:\
+&#x20;       \- # ASSUMPTION: kubernetes.io/metadata.name=edge must be confirmed in the cluster.\
+&#x20;         namespaceSelector:\
+&#x20;           matchLabels:\
+&#x20;             kubernetes.io/metadata.name: edge\
+&#x20;         podSelector:\
+&#x20;           matchLabels:\
+&#x20;             app: api-gateway\
+&#x20; egress:\
+&#x20;   \# Allow Sentinel to reach the Forge warehouse on port 5432.\
+&#x20;   \- to:\
+&#x20;       \- # ASSUMPTION: kubernetes.io/metadata.name=forge-prod must be confirmed in the cluster.\
+&#x20;         namespaceSelector:\
+&#x20;           matchLabels:\
+&#x20;             kubernetes.io/metadata.name: forge-prod\
+&#x20;         podSelector:\
+&#x20;           matchLabels:\
+&#x20;             app: forge\
+&#x20;     ports:\
+&#x20;       \- protocol: TCP\
+&#x20;         port: 5432\
+&#x20;   \# Allow Sentinel to reach Cerebro search on port 9200.\
+&#x20;   \- to:\
+&#x20;       \- # ASSUMPTION: kubernetes.io/metadata.name=cerebro-prod must be confirmed in the cluster.\
+&#x20;         namespaceSelector:\
+&#x20;           matchLabels:\
+&#x20;             kubernetes.io/metadata.name: cerebro-prod\
+&#x20;         podSelector:\
+&#x20;           matchLabels:\
+&#x20;             app: cerebro\
+&#x20;     ports:\
+&#x20;       \- protocol: TCP\
+&#x20;         port: 9200\
+&#x20;   \# Allow Sentinel to reach internal DNS on port 53.\
+&#x20;   \- to:\
+&#x20;       \- # ASSUMPTION: kubernetes.io/metadata.name=kube-system must be confirmed in the cluster.\
+&#x20;         namespaceSelector:\
+&#x20;           matchLabels:\
+&#x20;             kubernetes.io/metadata.name: kube-system\
+&#x20;         podSelector:\
+&#x20;           matchLabels:\
+&#x20;             k8s-app: kube-dns\
+&#x20;     ports:\
+&#x20;       \- protocol: UDP\
+&#x20;         port: 53\
+&#x20;       \- protocol: TCP\
+&#x20;         port: 53\

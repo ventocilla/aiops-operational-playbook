@@ -31,3 +31,4 @@ Entram aqui prompts relacionados a:
 - [migracao-forge-03-verificacao-e-reversao](./migracao-forge-03-verificacao-e-reversao/) — Verifica a compatibilidade de cada fase com cada dependente e define os pontos de reversão de cada fase, sem alterar as fases, e devolve PRONTO ou BLOQUEADO.
 - [migracao-forge-04-plano-executavel](./migracao-forge-04-plano-executavel/) — Consolida as fases verificadas em um plano executável e reversível, com checklist go/no-go e reversão por fase, mais condições, lacunas a fechar e riscos residuais, e devolve PRONTO ou BLOQUEADO.
 - [geracao-de-networkpolicy](./geracao-de-networkpolicy/) — Transforma um manifesto NetworkPolicy permissivo em objetos restritivos que aplicam as regras de segurança e o mapa de serviços.
+- [verificacao-de-networkpolicy](./verificacao-de-networkpolicy/) — Audita uma NetworkPolicy contra as regras e o mapa de serviços com perguntas de verificação independentes e corrige apenas as falhas comprovadas.

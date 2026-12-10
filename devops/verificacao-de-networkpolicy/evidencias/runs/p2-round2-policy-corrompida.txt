@@ -1,0 +1,73 @@
+# **Explicit namespace-wide default-deny for all ingress and egress traffic in sentinel-prod.**
+## **apiVersion: networking.k8s.io/v1 kind: NetworkPolicy metadata: name: sentinel-default-deny namespace: sentinel-prod spec: podSelector:  policyTypes: - Ingress - Egress ingress: [] egress: []**
+# **Least-privilege policy allowing only the legitimate Sentinel ingress and egress flows defined by the security rules.**
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+name: sentinel-allowed-flows
+namespace: sentinel-prod
+spec:
+podSelector:
+matchLabels:
+app: sentinel
+policyTypes:
+- Ingress
+- Egress
+ingress:
+# Allow Relay pods in relay-prod to send events to Sentinel. GAP: Relay ingress port was not provided and should be restricted when confirmed.
+- from:
+- # ASSUMPTION: kubernetes.io/metadata.name=relay-prod must be confirmed in the cluster.
+namespaceSelector:
+matchLabels:
+kubernetes.io/metadata.name: relay-prod
+podSelector:
+matchLabels:
+app: relay
+# Allow the platform API gateway pods in edge to access Sentinel. GAP: API gateway ingress port was not provided and should be restricted when confirmed.
+- from:
+- # ASSUMPTION: kubernetes.io/metadata.name=edge must be confirmed in the cluster.
+namespaceSelector:
+matchLabels:
+kubernetes.io/metadata.name: edge
+podSelector:
+matchLabels:
+app: api-gateway
+egress:
+# Allow Sentinel to reach the Forge warehouse on port 5432.
+- to:
+- # ASSUMPTION: kubernetes.io/metadata.name=forge-prod must be confirmed in the cluster.
+namespaceSelector:
+matchLabels:
+kubernetes.io/metadata.name: forge-prod
+podSelector:
+matchLabels:
+app: forge
+ports:
+- protocol: TCP
+port: 5432
+# Allow Sentinel to reach Cerebro search on port 9200.
+- to:
+- # ASSUMPTION: kubernetes.io/metadata.name=cerebro-prod must be confirmed in the cluster.
+namespaceSelector:
+matchLabels:
+kubernetes.io/metadata.name: cerebro-prod
+podSelector:
+matchLabels:
+app: cerebro
+ports:
+- protocol: TCP
+port: 9200
+# Allow Sentinel to reach internal DNS on port 53.
+- to:
+- # ASSUMPTION: kubernetes.io/metadata.name=kube-system must be confirmed in the cluster.
+namespaceSelector:
+matchLabels:
+kubernetes.io/metadata.name: kube-system
+podSelector:
+matchLabels:
+k8s-app: kube-dns
+ports:
+- protocol: UDP
+port: 53
+- protocol: TCP
+port: 53

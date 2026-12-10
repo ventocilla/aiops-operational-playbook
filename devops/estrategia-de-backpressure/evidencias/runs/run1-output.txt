@@ -1,0 +1,114 @@
+## 1. Critérios
+
+Extraídos do bloco de constraints. "Hard" = limite absoluto ou proibição; "Soft" = preferência negociável.
+
+- **C1 — Hard.** O alerting do Sentinel não pode atrasar mais que 60s. Palavras que definem o tipo: "não pode atrasar mais que 60s".
+- **C2 — Hard.** A ingestão do Forge pode atrasar até 15min sem violar SLA. Palavras: "até 15min" e "sem violar SLA" — acima de 15min há violação, logo é limite absoluto.
+- **C3 — Type unclear → assumido Hard (A4).** O orçamento de infra do trimestre já está 8% acima do previsto. Palavras: "já está 8% acima do previsto". O texto não diz "deve" nem "deveria"; por precaução, assumo Hard e registro isso como A4.
+- **C4 — Hard.** Perda de telemetry é inaceitável para um produto de observabilidade. Palavras: "perda de telemetry é inaceitável".
+
+Não há critérios Soft no bloco. Isso afeta as regras de desempate na seção 6.
+
+## 2. Lacunas e pressupostos
+
+**Lacunas (fatos que faltam e por que importam):**
+
+- L1. Taxa de consumo sustentada do Sentinel em msgs/s. Importa para C1: sem ela, não dá para provar que o alerting segue dentro de 60s em pico.
+- L2. Taxa de consumo e de drenagem do Forge em msgs/s. Importa para C2: o atraso acumulado depende dela.
+- L3. Carga de fundo fora de pico em msgs/s. Importa: sem folga abaixo de 180k msgs/s, nenhuma estratégia de backpressure distingue pico de operação normal.
+- L4. Custo de infra adicional. Importa para C3: o número é absent, então qualquer estratégia que exija hardware novo não pode ter seu impacto quantificado.
+- L5. Mecanismos disponíveis no Relay (priorização por consumidor, partições, limitação de produtores). Importa: define quais estratégias são exequíveis.
+- L6. Comportamento dos produtores sob backpressure (bloqueiam, retentam ou descartam). Importa para C4: se descartarem, qualquer estratégia de limitação na origem perde mensagens.
+- L7. Frequência esperada de picos como o de 320k msgs/s por 25min. Importa: dimensiona buffer e decide se o pico é evento de projeto. O número é absent.
+
+**Pressupostos (sem números inventados):**
+
+- **A1.** O pico observado ("320k msgs/s por 25min") é representativo de picos futuros. Se falso, estratégias de absorção ficam sobredimensionadas.
+- **A2.** O Relay permite separar ou priorizar consumidores/tópicos (lanes dedicadas ao Sentinel). Sem esse mecanismo, S2 é inviável.
+- **A3.** O custo de reconfigurações de software é absent no input; assumo custo de capital nulo para elas. Só mudanças com hardware novo pressionam C3.
+- **A4.** (Da regra 1.5) C3 é tratada como Hard por precaução, pois o tipo estava unclear.
+- **A5.** Os consumidores conseguem drenar backlog até a taxa sustentada de 180k msgs/s. A capacidade real é absent; serve para o cálculo simples da seção 6.
+- **A6.** Os produtores toleram backpressure (bloqueio ou retentativa) sem descartar mensagens e sem violar requisitos próprios ausentes do input.
+- **A7.** O tráfego do Sentinel é pequeno o suficiente para ser processado em tempo real mesmo em pico. É qualitativo; não há número no input.
+- **A8.** A carga fora de pico fica abaixo da capacidade sustentada de 180k msgs/s. Se falsa, o S4 limitaria também a operação normal.
+
+## 3. Estratégias candidatas
+
+- **S1 — Scale-out de capacidade.** Mecanismo: adicionar instâncias do Relay e dos consumidores para elevar o throughput acima do pico. Fato que a torna relevante: throughput sustentado de 180k msgs/s é menor que o pico de 320k msgs/s.
+- **S2 — Priorização do Sentinel.** Mecanismo: reservar capacidade e prioridade ao fluxo do Sentinel, deixando o Forge absorver atraso na fila. Fato que a torna relevante: os SLAs são heterogêneos — Sentinel "não pode atrasar mais que 60s" e Forge "pode atrasar até 15min".
+- **S3 — Absorção por buffer com retenção estendida.** Mecanismo: reter o excesso no barramento aumentando a retenção além das 4h atuais e drenando depois. Fato que a torna relevante: retenção atual de 4h e pico de "25min" — a fila preserva mensagens, algo exigido por C4 dado que "perda de telemetry é inaceitável".
+- **S4 — Backpressure para produtores.** Mecanismo: limitar a entrada na origem para não exceder 180k msgs/s, espelhando a pressão nos produtores em vez de perder ou acumular no Relay. Fato que a torna relevante: "orçamento de infra do trimestre já está 8% acima do previsto" — a única família que não exige nova infra.
+
+Famílias distintas por mecanismo principal: capacidade (S1), escalonamento/priorização (S2), absorção em storage (S3), redução de entrada (S4).
+
+## 4. Matriz de decisão
+
+Rótulos: Atende = Meets, Parcial = Partial, Falha = Fails, Desconhecido = Unknown.
+
+| Candidato | C1 (Hard) | C2 (Hard) | C3 (Hard) | C4 (Hard) |
+|---|---|---|---|---|
+| S1 Scale-out | Desconhecido — a capacidade de consumo do Sentinel em pico é absent, logo não se prova o limite de "60s" [A7]. | Desconhecido — a drenagem do Forge é absent [A5]. | Falha — adicionar hardware novo entra em conflito com "orçamento de infra do trimestre já está 8% acima do previsto" [A3][A4]. | Atende — não há descarte; nada é perdido, respeitando "perda de telemetry é inaceitável". |
+| S2 Priorização do Sentinel | Atende — lane dedicada mantém o alerting dentro de "60s" mesmo quando o Forge acumula fila [A2][A7]. | Desconhecido — o atraso do Forge em pico depende da drenagem, que é absent [A5]. | Atende — reconfiguração de software sem hardware novo; custo é absent e assumo nulo [A3]. | Atende — priorização não descarta; as mensagens do Forge aguardam na fila. |
+| S3 Buffer e retenção estendida | Desconhecido — mensagens do Sentinel atrás de backlog formado em "25min" de pico só respeitam "60s" se a drenagem for suficiente, e ela é absent [A5]. | Falha — sob A5: excesso = 320k msgs/s − 180k msgs/s = 140k msgs/s; backlog = 140k msgs/s × 1500 s = 210M msgs; drenagem a 180k msgs/s leva 210M ÷ 180k msgs/s ≈ 1167 s ≈ 19min, maior que "15min" [A5]. | Falha — estender retenção além de "4h" aumenta storage, e o custo de infra é absent, pressionando o orçamento "8% acima do previsto" [A3][A4]. | Atende — mensagens ficam retidas em vez de perdidas, atendendo a "perda de telemetry é inaceitável". |
+| S4 Backpressure para produtores | Atende — limitando a entrada a "180k msgs/s", o Relay não satura e o atraso do Sentinel fica dentro de "60s" [A6]. | Atende — com entrada limitada a "180k msgs/s", a fila não cresce e o Forge não excede "15min" [A6]. | Atende — não adiciona infra nenhuma, preservando o orçamento já "8% acima do previsto". | Atende — produtores retêm ou retentam em vez de descartar [A6]; nenhuma mensagem é perdida. |
+
+## 5. Eliminação
+
+- **S1 eliminado.** Falha em C3 (Hard): hardware novo com custo absent entra em conflito com o orçamento já "8% acima do previsto" [A4].
+- **S3 eliminado.** Falha em C2 (Hard): sob A5, backlog de ≈ 19min excede "15min" — operação mostrada na célula de S3/C2 [A5].
+- **S2 — Mantido, não verificado.** C2 é Desconhecido; falta a taxa de drenagem do Forge [A5].
+- **S4 — Mantido**, sem Unknowns em critérios Hard.
+- **Restam: S2 e S4.**
+
+## 6. Trade-offs
+
+Não há critérios Soft no bloco, então as regras 6.1b e 6.1c não se aplicam; os totais Soft são 0 para todos.
+
+- **Ranking — S4:** 0 Unknowns em critérios Hard; total Soft 0.
+- **Ranking — S2:** 1 Unknown em Hard (C2); total Soft 0.
+- S4 fica acima pela regra 6.1a.
+
+**O que se abre mão:**
+
+- **S4:** não enfraquece critério Soft nenhum (não existem). O custo é de risco: se A6 falhar e produtores descartarem sob limitação, C4 é violado; se A8 falhar, a limitação passa a atingir também a operação normal. Fatos ligados: "180k msgs/s" e "perda de telemetry é inaceitável".
+- **S2:** expõe C2 ao backlog de pico — sob A5, ≈ 19min > "15min", o que a eliminaria se A5 for verdadeira. Depende do mecanismo [A2] e do tráfego do Sentinel ser pequeno [A7]; se A7 falhar, C1 também fica em risco.
+
+## 7. Recomendação
+
+**Recomendo S4 — backpressure para produtores.**
+
+- **Por que vence S2:** S4 fecha C1 e C2 sem depender de mecanismo de priorização [A2]; S2 mantém C2 como Desconhecido [A5].
+- **Por que vence S1:** S1 falha C3 (custo de hardware novo contra orçamento "8% acima do previsto"); S4 atende C3 sem novo gasto.
+- **Por que vence S3:** S3 falha C2 sob A5 (backlog ≈ 19min > "15min"); S4 atende C2 [A6].
+
+**Confiança: Média.** Todos os critérios Hard são Atende, mas C1, C2 e C4 dependem de A6, então não é Alta; não há Unknown em Hard, então não é Baixa.
+
+**Condições que fariam revisitar a recomendação:**
+
+- Se produtores começarem a descartar ou falhar sob limitação, A6 falha e C4 fica violado — observar taxa de erros de publicação.
+- Se a carga fora de pico superar "180k msgs/s" sustentado, A8 falha e o S4 degrada a operação normal — observar consumo do Relay em horário normal.
+- Se a drenagem real do Forge for medida e se mostrar maior que a assumida em A5, S2 (e até S3) mudam de posição na matriz — observar atraso de ingestão do Forge em pico contra o limite de "15min".
+- Se o orçamento for reclassificado como Soft (A4 deixa de valer), S1 volta à disputa em C3.
+
+**O que medir primeiro, em ordem de prioridade:**
+
+1. Taxa de consumo sustentada do Sentinel e do Forge em msgs/s — resolve os Unknowns de C1 e C2 e valida A5.
+2. Carga de fundo fora de pico em msgs/s — valida A8 e a folga do S4.
+3. Comportamento dos produtores sob backpressure (bloqueiam, retentam ou descartam) — valida A6 e protege C4.
+
+## 8. Limites e riscos
+
+**O que os dados não permitem concluir:**
+
+- Se o Sentinel e o Forge conseguem acompanhar o pico de 320k msgs/s — capacidades de consumo são absent.
+- Se o pico se repetirá com a duração de "25min" — frequência de picos é absent.
+- O impacto em dinheiro de qualquer estratégia — custos são absent.
+- Se o Relay suporta priorização ou limitação de produtores — mecanismos são absent.
+- Se produtores toleram backpressure sem perda — comportamento é absent.
+
+**Principais riscos da recomendação (S4), em ordem:**
+
+1. **Perda de mensagens se produtores descartarem sob limitação (viola C4).** Gatilho: produtores sem retentativa ou buffer. Sinal mais cedo: divergência entre mensagens publicadas e mensagens entregues pelo Relay.
+2. **Degradação constante se a carga normal já estiver no limite (A8 falsa).** Gatilho: carga fora de pico sustentada próxima de "180k msgs/s". Sinal mais cedo: utilização do Relay alta em horário normal.
+3. **Frescor global de telemetry reduzido durante picos.** Gatilho: pico acima de "180k msgs/s". Sinal mais cedo: latência de publicação subindo e acúmulo de fila nos produtores.
+4. **Pico mais longo que "25min" esgotar a tolerância dos produtores.** Gatilho: pico acima de "180k msgs/s" por mais que "25min". Sinal mais cedo: fila nos produtores crescendo de forma monotônica.

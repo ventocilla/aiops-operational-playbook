@@ -25,3 +25,4 @@ Entram aqui prompts relacionados a:
 - [triagem-de-pods](./triagem-de-pods/) — Recebe um snapshot do cluster (get, describe e logs) e devolve a triagem dos pods problemáticos com causa provável, confiança e próxima ação.
 - [nota-de-triagem](./nota-de-triagem/) — Transforma um alerta bruto de monitoramento em uma nota de triagem de cinco linhas com impacto, hipótese, ação imediata e escalonamento.
 - [causa-raiz](./causa-raiz/) — Analisa um pacote de artefatos com configuração, métricas e logs e propõe a causa-raiz mais defensável, com linha do tempo, hipóteses concorrentes e ações proporcionais.
+- [estrategia-de-backpressure](./estrategia-de-backpressure/) — Recebe o estado de um sistema de filas ou eventos e suas restrições, compara estratégias de backpressure numa matriz de decisão e recomenda uma, com confiança e riscos.

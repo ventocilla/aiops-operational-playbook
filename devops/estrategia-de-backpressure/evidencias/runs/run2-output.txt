@@ -1,0 +1,98 @@
+## 1. Critérios
+
+- **C1 — Rígido.** Regra: atraso do alerting do Sentinel no máximo 60s. Palavras que definem o tipo: "não pode atrasar mais que 60s".
+- **C2 — Rígido.** Regra: atraso da ingestão do Forge no máximo 15min; passar de 15min viola o SLA. Palavras que definem o tipo: "até 15min sem violar SLA".
+- **C3 — Tipo indefinido, assumido Rígido.** Regra lida como: nenhum gasto adicional de infra neste trimestre. O enunciado "orçamento de infra do trimestre já está 8% acima do previsto" não contém verbo de obrigação nem de preferência; por isso é Tipo indefinido e assumo Rígido (A3).
+- **C4 — Rígido.** Regra: nenhuma mensagem pode ser perdida. Palavras que definem o tipo: "perda de telemetry é inaceitável".
+
+## 2. Lacunas e suposições
+
+Lacunas:
+
+- Volume de mensagens do Sentinel em msgs/s está ausente. Importa porque C1 (60s) não pode ser verificado sem a demanda.
+- Volume de mensagens do Forge em msgs/s está ausente. Importa porque C2 (15min) não pode ser verificado sem a demanda.
+- Capacidade do buffer em mensagens está ausente; a retenção é dada em tempo (4h), não em volume. Importa para saber se bufferizar o pico cabe sem perda.
+- Comportamento do Relay sob sobrecarga está ausente: enfileira, aplica backpressure ou descarta. Importa porque C4 proíbe perda.
+- Frequência e duração de picos além do observado (320k msgs/s por 25min) estão ausentes. Importa para dimensionar qualquer faixa reservada.
+- Headroom de orçamento e custo de cada estratégia estão ausentes; o bloco só diz "8% acima do previsto". Importa para C3.
+- Não é dito se os 180k msgs/s são limite de entrega do Relay ou de consumo dos consumidores. Importa para qualquer modelo de fila.
+
+Suposições:
+
+- **A1:** o Relay enfileira mensagens não consumidas em vez de descartá-las, enquanto durar a retenção.
+- **A2:** Sentinel e Forge consomem os mesmos fluxos do Relay; não há separação prévia citada, então S1 exigiria criá-la.
+- **A3:** C3 é lido como "nenhum gasto adicional de infra neste trimestre"; trata-se do item Tipo indefinido do passo 1, assumido Rígido.
+- **A4:** a capacidade de 180k msgs/s não pode crescer sem gasto novo de infra (conecta C3 a S2).
+- **A5:** priorização e descarte são mudanças de configuração, sem hardware novo; o custo dessa configuração está ausente.
+- **A6:** modelo de fila usado para avaliar S3: chegada de 320k msgs/s, entrega de 180k msgs/s, atendimento FIFO e consumidores acompanhando a entrega; o backlog cresce a 320k − 180k = 140k msgs/s.
+
+## 3. Estratégias candidatas
+
+- **S1 — Priorização com faixa reservada.** Mecanismo: separar fluxos por consumidor e dar ao Sentinel uma fatia de entrega prioritária e reservada dentro dos 180k msgs/s, ficando o restante para o Forge. Fato que a torna relevante: os dois consumidores têm SLAs opostos ("60s" contra "até 15min") e o pico de 320k msgs/s excede os 180k msgs/s sustentados.
+- **S2 — Escalonar capacidade.** Mecanismo: adicionar brokers, partições ou consumidores para elevar o throughput acima do pico de 320k msgs/s. Fato que a torna relevante: o pico observado de 320k msgs/s é maior que os 180k msgs/s sustentados; o conflito é o orçamento "8% acima do previsto".
+- **S3 — Bufferização com atraso controlado.** Mecanismo: usar a retenção de 4h como buffer, deixando os consumidores atrasarem no pico e recuperarem depois. Fato que a torna relevante: a retenção atual é 4h, o Forge tolera atraso ("até 15min") e o pico durou 25min.
+- **S4 — Descarte seletivo (load shedding).** Mecanismo: descartar ou amostrar mensagens do excedente para manter a carga dentro dos 180k msgs/s sustentados. Fato que a torna relevante: a chegada de pico excede a capacidade sustentada; o conflito é que "perda de telemetry é inaceitável".
+
+## 4. Matriz de decisão
+
+| Candidate | C1 (Rígido) | C2 (Rígido) | C3 (Rígido, Tipo indefinido) | C4 (Rígido) |
+|---|---|---|---|---|
+| S1 Priorização | Desconhecido — o volume do Sentinel está ausente, e sem ele não é possível confirmar atraso máximo de 60s na faixa reservada durante o pico de 320k msgs/s [A2]. | Desconhecido — o volume do Forge está ausente e a capacidade restante é 180k msgs/s menos a fatia do Sentinel, sem dados para confirmar atraso de até 15min [A2]. | Atende — priorização é mudança de configuração no Relay sem hardware novo, e o único fato de custo, orçamento "8% acima do previsto", não é agravado por definição do mecanismo [A5]. | Atende — a estratégia não descarta mensagens, preservando "perda de telemetry é inaceitável". |
+| S2 Escalonar capacidade | Desconhecido — o déficit no pico é 320k − 180k = 140k msgs/s, mas a fatia do Sentinel nesse total está ausente [A2]. | Desconhecido — o volume do Forge está ausente, então a capacidade adicional necessária para manter 15min não pode ser confirmada [A2]. | Falha — a estratégia é comprar ou escalar infra, e o único fato de orçamento diz que ele já está "8% acima do previsto", sem autorização citada [A3]. | Atende — escalonar preserva as mensagens sem descarte, sem contrariar "perda de telemetry é inaceitável". |
+| S3 Bufferização | Falha — com chegada de 320k msgs/s e entrega de 180k msgs/s, o backlog cresce 140k msgs/s e a espera na fila passa de 60s após cerca de 60 ÷ (140k ÷ 180k) ≈ 77s de pico, dentro dos 25min observados [A6]. | Falha — com o mesmo cálculo, a espera no fim do pico seria (140k ÷ 180k) × 1500s ≈ 1170s ≈ 19,5min, acima dos 15min permitidos, pois 25min = 25 × 60 = 1500s [A6]. | Atende — usa a retenção atual de 4h como buffer, sem fato nos blocos de hardware novo. | Atende — nada é descartado; as mensagens aguardam na fila dentro da retenção de 4h [A1]. |
+| S4 Descarte seletivo | Atende — ao descartar o excedente acima dos 180k msgs/s sustentados, a fila não cresce e o atraso do Sentinel fica abaixo de 60s. | Atende — com a fila estabilizada pelo descarte do excedente, as mensagens entregues ao Forge não acumulam atraso além de 15min. | Atende — descarte é mudança de configuração, sem hardware novo [A5]. | Falha — descartar mensagens viola diretamente "perda de telemetry é inaceitável". |
+
+## 5. Eliminação
+
+- **S2 eliminado — C3.** Adicionar capacidade é gasto novo de infra quando o orçamento já está "8% acima do previsto"; a eliminação depende de A3, pois C3 é Tipo indefinido assumido Rígido.
+- **S3 eliminado — C1 (e também C2).** A espera de fila ultrapassa 60s após ~77s de pico, dentro dos 25min observados [A6].
+- **S4 eliminado — C4.** Descarte contradiz diretamente a exigência de que perda de telemetry é inaceitável.
+- **S1 — Mantido, não verificado.** Fato ausente: o volume de mensagens do Sentinel e do Forge; por isso C1 e C2 ficam Desconhecido.
+- Restam: S1.
+
+## 6. Trade-offs
+
+- **S1** — regra a: 2 Desconhecido em critérios Rígidos (C1, C2). Regras b e c: não se aplicam, porque o bloco de restrições não contém critérios Flexíveis declarados (C3 foi Tipo indefinido e assumido Rígido), então o total em Soft não é computável.
+- O que S1 abre mão de:
+  - Garantia de C2: a faixa restante para o Forge durante o pico de 320k msgs/s pode não bastar para os 15min permitidos; C2 fica Desconhecido [A2].
+  - Simplicidade: exige separar fluxos e criar roteamento, pois nenhuma separação prévia é citada [A2, A5].
+  - Custo do esforço de configuração não é mensurável com o orçamento já "8% acima do previsto" [A3, A5].
+  - Válvula de escape: como C4 proíbe descarte e C3 proíbe gasto novo (A3), se a demanda somada passar de 180k msgs/s não sobra mecanismo permitido.
+
+## 7. Recomendação
+
+- Recomendo **S1 — Priorização com faixa reservada**.
+- É a única candidata restante e a melhor ranqueada; não há fato que justifique escolher outra.
+- Por que vence as demais:
+  - S2 perde para S1 em C3, por exigir gasto novo com o orçamento já "8% acima do previsto" [A3].
+  - S3 perde para S1 em C1, pois a espera de fila passa de 60s dentro dos 25min de pico [A6].
+  - S4 perde para S1 em C4, pois descarta mensagens e perda é inaceitável.
+- Confiança: **Baixa.** Motivo: S1 tem Desconhecido em dois critérios Rígidos (C1 e C2), porque os volumes de Sentinel e Forge estão ausentes.
+- Condições que fariam revisitar a recomendação:
+  - Se a medição mostrar que o volume do Sentinel não cabe em uma faixa reservada dentro dos 180k msgs/s com atraso de até 60s (C1, A2).
+  - Se a medição mostrar atraso do Forge acima de 15min na faixa restante durante pico (C2, A2).
+  - Se for aprovado gasto novo de infra: A3 deixa de valer, C3 deixa de eliminar S2, e S1+S2 deve ser reavaliado (C3, A3).
+  - Se o Relay, sob pico, descartar em vez de enfileirar: A1 falha, nenhuma estratégia protege C4, e a prioridade muda para corrigir isso antes de S1 (C4, A1).
+  - Se C3 for lido como Flexível em vez de Rígido: sendo Tipo indefinido, essa mudança de leitura desfaz a eliminação do S2 (C3).
+- O que medir primeiro, em ordem de prioridade:
+  1. Taxa de mensagens do Sentinel em msgs/s durante o pico (referência de pico: 320k msgs/s) — resolve o Desconhecido de C1 [A2].
+  2. Taxa de mensagens do Forge em msgs/s e atraso máximo observado na ingestão — resolve o Desconhecido de C2 [A2].
+  3. Estimativa de custo da separação de fluxos e roteamento comparada ao orçamento — resolve A5 e confirma a leitura de C3 e A3 (e com ela a eliminação do S2).
+
+## 8. Limites e riscos
+
+O que os dados não permitem concluir:
+
+- Se os 180k msgs/s são limite de entrega do Relay ou de consumo; tratar como entrega é suposição de trabalho [A6].
+- Se picos além do observado (320k msgs/s por 25min) ocorrem e com que frequência.
+- Se o buffer comporta o pico: a 140k msgs/s de excesso, 25min acumulam 140k msgs/s × 1500s = 210M mensagens, mas a capacidade do buffer em mensagens está ausente.
+- O custo da priorização (A5) e o headroom real de orçamento (A3).
+- O comportamento real do Relay sob sobrecarga (A1).
+
+Riscos da recomendação, do mais importante para o menos:
+
+1. **O Relay descartar sob sobrecarga em vez de enfileirar [A1].** Gatilho: chegada acima de 180k msgs/s. Primeiro sinal: contador de mensagens descartadas ou perdidas do Relay subindo durante o pico. Afeta C4.
+2. **Volume do Sentinel maior que a faixa reservável dentro de 180k msgs/s.** Gatilho: pico em que a demanda do Sentinel exceda a fatia reservada. Primeiro sinal: latência de entrega do Sentinel se aproximando de 60s durante picos. Afeta C1.
+3. **Forge acumulando atraso além de 15min na faixa restante.** Gatilho: pico prolongado como os 25min observados. Primeiro sinal: consumer lag do Forge subindo em direção a 15min. Afeta C2.
+4. **Custo da separação de fluxos agravar o orçamento já "8% acima do previsto".** Gatilho: estimativa de implementação. Primeiro sinal: projeção do orçamento do trimestre subindo após a mudança. Afeta C3 [A5].
+5. **Pico maior ou mais longo que o da semana passada.** Gatilho: chegada acima de 320k msgs/s ou duração acima de 25min. Primeiro sinal: taxa de chegada superando 320k msgs/s. Afeta C1 e C2 ao mesmo tempo.

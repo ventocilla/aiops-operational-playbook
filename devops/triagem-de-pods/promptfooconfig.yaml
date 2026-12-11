@@ -1,0 +1,40 @@
+description: triagem-de-pods (testes deterministicos CP08)
+prompts:
+  - file://render-prompt.js
+providers:
+  - openai:gpt-4.1-mini
+  - google:gemini-3.5-flash-lite
+tests:
+  - description: entrada1
+    vars:
+      cluster_snapshot: file://evidencias/inputs/entrada1.txt
+    assert:
+      - type: contains
+        value: 'sentinel-api-7d9c8b6f4-h4m2t'
+      - type: regex
+        value: 'OOM-?[Kk]illed'
+  - description: entrada2
+    vars:
+      cluster_snapshot: file://evidencias/inputs/entrada2.txt
+    assert:
+      - type: contains-all
+        value:
+          - 'sentinel-api-7d9c8b6f4-zzp10'
+          - 'sentinel-ingest-8f7a9c5b-4dkqm'
+          - 'ImagePullBackOff'
+          - '2.9.2'
+          - 'Insufficient cpu'
+  - description: entrada3
+    vars:
+      cluster_snapshot: file://evidencias/inputs/entrada3.txt
+    assert:
+      - type: contains
+        value: 'VERDICT: No problematic pods found in the snapshot.'
+      - type: javascript
+        value: '!/^\[1\]/m.test(output)'
+defaultTest:
+  assert:
+    - type: latency
+      threshold: 5000
+    - type: cost
+      threshold: 0.01

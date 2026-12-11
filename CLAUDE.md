@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Propósito do repositório
 
-Catálogo de prompts em Markdown organizados por categoria / área de domínio. Hoje o catálogo tem uma categoria, `devops/`; as demais categorias do template foram removidas por não terem prompts. Não há código executável, build, testes ou pipeline — é um repositório documental cuja qualidade é medida pela clareza dos prompts e pela consistência da estrutura.
+Catálogo de prompts em Markdown organizados por categoria / área de domínio. Hoje o catálogo tem uma categoria, `devops/`; as demais categorias do template foram removidas por não terem prompts. É um repositório documental, com o mínimo de código de teste: os `promptfooconfig.yaml` e os `render-prompt.js` (CP08) rodam avaliações determinísticas dos prompts com o promptfoo, via `npx`; ainda não há build nem pipeline de CI (CP10). A qualidade é medida pela clareza dos prompts, pela consistência da estrutura e por esses testes.
 
 Compõe o material dos projetos da pós-graduação em AIOps e Inteligência Artificial com Engenharia Cloud ([pos.veronez.io/pos-aiops](https://pos.veronez.io/pos-aiops/)) — decisões de escopo e convenções devem considerar esse uso didático.
 

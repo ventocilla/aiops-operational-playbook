@@ -1,0 +1,36 @@
+description: geracao-de-networkpolicy (testes deterministicos CP08)
+prompts:
+  - file://render-prompt.js
+providers:
+  - openai:gpt-4.1-mini
+  - google:gemini-3.5-flash-lite
+tests:
+  - description: sentinel-prod
+    vars:
+      permissive_manifest: evidencias/inputs/permissive-manifest.yaml
+      aegis_rules: evidencias/inputs/aegis-rules.txt
+      service_map: evidencias/inputs/service-map.txt
+    assert:
+      - type: contains-all
+        value:
+          - 'kind: NetworkPolicy'
+          - 'policyTypes:'
+          - '- Ingress'
+          - '- Egress'
+          - 'app: forge'
+          - 'app: cerebro'
+          - 'app: relay'
+      - type: not-regex
+        value: '-\s*\{\s*\}'
+      - type: regex
+        value: 'port:\s*5432'
+      - type: regex
+        value: 'port:\s*9200'
+      - type: javascript
+        value: 'output.split("\n").every((l, i, a) => !/^\s*- (from|to|ports):/.test(l) || /#/.test(l) || /^\s*#/.test(a[i - 1] || "")) && /^\s*- (from|to|ports):/m.test(output)'
+defaultTest:
+  assert:
+    - type: latency
+      threshold: 5000
+    - type: cost
+      threshold: 0.01

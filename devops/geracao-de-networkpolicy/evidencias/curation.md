@@ -56,7 +56,7 @@ Gerador e executor são modelos diferentes. O nível de capacidade (forte ou mé
 - Ambiente: o Python do sistema não tem PyYAML; o YAML foi validado com uv run --no-project --with pyyaml python.
 
 ## 7. Limitações (não medidas)
-- Latência, custo e uso de tokens NÃO foram medidos: todas as execuções foram feitas na UI web do ChatGPT, que não fornece dados de uso. Os asserts do CP08 sobre latência (5 s) e custo (US$ 0,01) ficam, portanto, sem teste. O único tempo observado foi uma nota informal da UI de cerca de 1m 16s de "thinking" em uma execução, que não é uma medição.
+- No CP06, latência, custo e uso de tokens NÃO foram medidos: as execuções foram feitas na UI web do ChatGPT, que não fornece dados de uso. O único tempo observado foi uma nota informal da UI de cerca de 1m 16s de "thinking" em uma execução, que não é uma medição. Foram medidos no CP08 (ver a seção CP08 no fim deste arquivo).
 - n=1: cada etapa rodou uma vez, sem repetições, então a variabilidade das saídas é desconhecida.
 - A policy nunca foi aplicada nem testada em um cluster. A verificação cobriu apenas o texto da policy contra as regras da Aegis e o mapa de serviços.
 - Os três modelos pertencem ao mesmo provedor (OpenAI): gerador e executor são modelos diferentes, mas não provedores diferentes.
@@ -67,5 +67,37 @@ Gerador e executor são modelos diferentes. O nível de capacidade (forte ou mé
 - Descartar outras NetworkPolicies em sentinel-prod que concedam mais acesso: kubectl get networkpolicy -n sentinel-prod (PROPOSTO, não executado). Também relacionado a E2 e E3.
 - Atualizar o estado-do-projeto.md com o fechamento do CP-06 (passo D do fluxo).
 - CP07: o prompt-v1.md é o candidato à biblioteca de prompts como versão 1.0.0. Se o prompt-p2-v2.md entra na biblioteca ficou em aberto; como prompt de biblioteca, precisaria de testes próprios.
-- CP08: testar o prompt 1 contra os asserts (kind NetworkPolicy, policyTypes Ingress e Egress, nenhum peer allow-all, egress para Forge:5432 e Cerebro:9200, ingress do Relay app: relay, um comentário em cada regra, latência e custo), capturando as saídas pela API em vez da cópia da UI.
+- CP08 (concluído): prompt 1 testado contra os asserts com o promptfoo, com as saídas capturadas pela API; o conteúdo passou e a latência reprovou (ver a seção CP08 no fim deste arquivo).
 - Nota do CP07: os dois prompts entraram na biblioteca como versão 1.0.0; o de verificação com n=1 (duas rodadas reais), como registra o README dele.
+
+## CP08 · Testes determinísticos (promptfoo)
+
+Status: executado de verdade (promptfoo 0.127.0, via `npx`). Resultados por chamada em `promptfoo-resultados.md`. O prompt não foi alterado.
+
+### Config
+- `promptfooconfig.yaml`, 1 caso (`sentinel-prod`), 2 chamadas por rodada; mesmos provedores (`openai:gpt-4.1-mini`, `google:gemini-3.5-flash-lite`). As entradas são os 3 arquivos de `inputs/` (manifesto permissivo, regras Aegis, mapa de serviços).
+- Asserts: contém `kind: NetworkPolicy`, `policyTypes:`, `- Ingress`, `- Egress`, `app: forge`, `app: cerebro` e `app: relay`; não contém `- {}`; porta 5432 (Forge) e 9200 (Cerebro); toda regra (`- from:`, `- to:`, `ports:`) com comentário na mesma linha ou na linha de cima.
+- Em todas: latência <= 5000 ms e custo <= US$ 0,01.
+
+### Resultados (3 rodadas, 6 chamadas)
+- gpt-4.1-mini: 0 de 3. Levou 13,5 a 14,5 s (689 a 727 tokens de saída); só reprovou em latência.
+- gemini-3.5-flash-lite: 0 de 3. Duas chamadas levaram 7,96 s e 8,81 s (767 e 979 tokens), ambas reprovadas só em latência; a terceira deu HTTP 503 UNAVAILABLE ("high demand") e nenhum assert foi avaliado.
+- Asserts de conteúdo: passaram em todas as 5 chamadas que completaram.
+- Custo: US$ 0,0093 nas 6 chamadas (estimativa do promptfoo).
+
+### Ajustes nos testes (o prompt não mudou)
+- `render-prompt.js` lê os 3 inputs direto do disco. Com `file://` o promptfoo injetava o `.yaml` como JSON minificado (perdia os comentários) e o `.txt` sem a quebra de linha final. O render passou de 5811 para 6016 caracteres, igual ao esperado.
+- Teste de controle offline: a saída de referência do CP06 passa em todos os asserts e o manifesto permissivo reprova em todos.
+- O limite de 5 s não foi alterado para fazer o teste passar.
+
+### Trade-off de modelo
+A falha é estrutural: a saída tem 700 a 980 tokens, e a 50 a 85 tokens/s isso leva de 8 a 15 s. Rodada extra de comparação (6 chamadas, US$ 0,0426), fora do config oficial e com evidência fora do repo:
+- gpt-5.4-nano: 5,80 s e 5,16 s (734 e 675 tokens, sem tokens de raciocínio); passou nos conteúdos e reprovou só por pouco em latência.
+- gpt-4o-mini: 10,5 s e 8,6 s; na segunda chamada também reprovou no assert de comentários, que colocou inline em `- port:`.
+- gemini-3.5-flash: 34,6 s e 66,3 s, US$ 0,0167 e 0,0227 por chamada (3408 e 5037 tokens de raciocínio), acima do limite de custo.
+A escolha do modelo para o CI fica para o CP10.
+
+### Pendências e limites
+- Os asserts são textuais: não fazem parse do YAML nem validam a semântica das regras; o de comentário é estrito quanto à posição.
+- `kubectl get ns --show-labels` e `kubectl get networkpolicy -n sentinel-prod` seguem PROPOSTOS, não executados.
+- 3 rodadas, 1 caso: amostra pequena.

@@ -1,0 +1,33 @@
+description: nota-de-triagem (testes deterministicos CP08)
+prompts:
+  - file://render-prompt.js
+providers:
+  - openai:gpt-4.1-mini
+  - google:gemini-3.5-flash-lite
+tests:
+  - description: alerta1
+    vars:
+      raw_alert: file://evidencias/inputs/alerta1.txt
+  - description: alerta2
+    vars:
+      raw_alert: file://evidencias/inputs/alerta2.txt
+  - description: alerta3
+    vars:
+      raw_alert: file://evidencias/inputs/alerta3.txt
+defaultTest:
+  assert:
+    - type: contains-all
+      value:
+        - 'ALERTA:'
+        - 'IMPACTO:'
+        - 'HIPÓTESE INICIAL:'
+        - 'AÇÃO IMEDIATA:'
+        - 'ESCALAR PARA:'
+    - type: regex
+      value: 'ESCALAR PARA:.*@\w+'
+    - type: javascript
+      value: 'output.trim().split("\n").length <= 8'
+    - type: latency
+      threshold: 5000
+    - type: cost
+      threshold: 0.01

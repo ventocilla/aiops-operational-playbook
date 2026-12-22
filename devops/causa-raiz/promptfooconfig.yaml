@@ -1,0 +1,30 @@
+description: causa-raiz - quality gate with an LLM judge (CP09)
+prompts:
+  - file://render-prompt.js
+providers:
+  - google:gemini-3.5-flash-lite
+defaultTest:
+  options:
+    provider:
+      id: openai:chat:gpt-5.5
+      config:
+        reasoning_effort: none
+        temperature: 0
+  assertScoringFunction: file://gate.js:gate
+  assert:
+    - type: llm-rubric
+      metric: root_cause
+      value: file://rubric/c1.txt
+    - type: llm-rubric
+      metric: correlation_vs_cause
+      value: file://rubric/c2.txt
+    - type: llm-rubric
+      metric: proportional_action
+      value: file://rubric/c3.txt
+    - type: llm-rubric
+      metric: epistemic_honesty
+      value: file://rubric/c4.txt
+tests:
+  - description: incident package (CP03 evidence)
+    vars:
+      artifact_package: file://evidencias/inputs/package.txt

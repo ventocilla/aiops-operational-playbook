@@ -1,0 +1,35 @@
+
+========================================================================================================================
+⚠️ The current version of promptfoo 0.127.0 is lower than the latest available version 0.128.0.
+
+Please run npx promptfoo@latest or npm install -g promptfoo@latest to update.
+========================================================================================================================
+
+Cache is disabled.
+Starting evaluation eval-Lvb-2026-12-22T16:52:17
+Running 1 test cases (up to 1 at a time)...
+Grouping model-graded assertions by provider to minimize local-model reload overhead.
+
+[90m┌────────────────────────────────────────────────────────────[39m[90m┬────────────────────────────────────────────────────────────┐[39m
+[90m│[39m[1m[34m artifact_package                                           [39m[22m[90m│[39m[1m[34m [google:gemini-3.5-flash-lite] render-prompt.js            [39m[22m[90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/aiops-operational-playbook/dev… [90m│[39m [ERROR] Error: No candidates returned in API response.     [90m│[39m
+[90m│[39m                                                            [90m│[39m Got response: {"error":{"code":503,"message":"This model   [90m│[39m
+[90m│[39m                                                            [90m│[39m is currently experiencing high demand. Spikes in demand    [90m│[39m
+[90m│[39m                                                            [90m│[39m are usually temporary. Please try again                    [90m│[39m
+[90m│[39m                                                            [90m│[39m later.","status":"UNAVAILABLE"}}                           [90m│[39m
+[90m└────────────────────────────────────────────────────────────[39m[90m┴────────────────────────────────────────────────────────────┘[39m
+✓ Eval complete (ID: eval-Lvb-2026-12-22T16:52:17)
+
+» View results: promptfoo view
+» Share with your team: https://promptfoo.app
+» Feedback: https://promptfoo.dev/feedback
+
+
+Results:
+  0 passed (0%)
+  0 failed (0%)
+  ✗ 1 error (100%)
+Duration: 10s (concurrency: 1)
+
+Writing output to evidencias/runs/gate-run1.json

@@ -1,0 +1,103 @@
+## Resumo
+
+A degradação do cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.
+
+## Evidências por fonte
+
+- **CONFIG**: 
+  - Disponibilidade: Presente.
+  - Cobertura de tempo: Não aplicável (estado estático).
+  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.
+  - Limitações: Descreve intenção declarada, não o comportamento real em execução.
+
+- **METRICS**:
+  - Disponibilidade: Presente.
+  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).
+  - Observações: 
+    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).
+    - `indexed_docs_per_s` subiu de `4200` para `12400`.
+    - `heap_used_pct` cresceu de `61` para `94`.
+    - `cache_hit_pct` caiu de `74` para `29`.
+  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.
+
+- **LOG**:
+  - Disponibilidade: Presente.
+  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.
+  - Observações: 
+    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).
+    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).
+  - Limitações: Visão restrita ao nó `[NODE_A]`.
+
+## Linha do tempo
+
+- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*
+- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*
+- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.
+- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.
+- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.
+- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).
+- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).
+- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).
+- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.
+- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.
+
+## Causa-raiz
+
+Causa subjacente -> Mecanismo -> Efeitos observados
+
+- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.
+- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.
+- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.
+- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.
+- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.
+
+## Causa vs. consequência
+
+- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.
+- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).
+- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.
+- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.
+- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.
+
+## Hipóteses descartadas ou em aberto
+
+- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.
+  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.
+  - *Contradictory evidence*: Nenhuma.
+  - *Unexplained observations*: Nenhuma.
+  - *Status*: Favorecida.
+
+- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.
+  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.
+  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.
+  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).
+  - *Status*: Rejeitada.
+
+## Confiança e limites
+
+- **Confiança**: High.
+- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.
+- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).
+- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.
+- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.
+
+## Ações recomendadas
+
+1. **Contenção imediata e reversível**
+   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.
+   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.
+   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.
+
+2. **Verificação**
+   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.
+   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.
+   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.
+
+3. **Correção definitiva**
+   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.
+   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.
+   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.
+
+4. **O que NÃO fazer ainda**
+   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.
+   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.

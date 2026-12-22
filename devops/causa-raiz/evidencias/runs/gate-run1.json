@@ -1,0 +1,652 @@
+{
+  "evalId": "eval-OkO-2026-12-22T16:55:46",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-22T16:55:46.449Z",
+    "prompts": [
+      {
+        "raw": "async function ({ vars }) {\n  return body.replace(/\\{\\{\\s*(\\w+)\\s*\\}\\}/g, (m, name) => {\n    if (!(name in vars)) throw new Error('missing var: ' + name);\n    return vars[name];\n  });\n}",
+        "label": "render-prompt.js",
+        "config": {},
+        "id": "ee331f3353d752f92e09f17a6bff60d818d65046c584f4976e61892f30ee548c",
+        "provider": "google:gemini-3.5-flash-lite",
+        "metrics": {
+          "score": 0.75,
+          "testPassCount": 0,
+          "testFailCount": 1,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 3,
+          "assertFailCount": 1,
+          "totalLatencyMs": 19331,
+          "tokenUsage": {
+            "prompt": 5463,
+            "completion": 2926,
+            "cached": 0,
+            "total": 8389,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 12438,
+              "prompt": 11932,
+              "completion": 506,
+              "cached": 0,
+              "numRequests": 4,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {
+            "root_cause": 1,
+            "correlation_vs_cause": 1,
+            "proportional_action": 1,
+            "epistemic_honesty": 0
+          },
+          "namedScoresCount": {
+            "root_cause": 1,
+            "correlation_vs_cause": 1,
+            "proportional_action": 1,
+            "epistemic_honesty": 1
+          },
+          "namedScoreWeights": {
+            "root_cause": 1,
+            "correlation_vs_cause": 1,
+            "proportional_action": 1,
+            "epistemic_honesty": 1
+          },
+          "cost": 0.0089539
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0.0089539,
+        "error": "c1=2 c2=2 c3=2 c4=0 total=6/8 zerado: c4 REPROVA",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.75,
+          "reason": "c1=2 c2=2 c3=2 c4=0 total=6/8 zerado: c4 REPROVA",
+          "namedScores": {
+            "root_cause": 1,
+            "correlation_vs_cause": 1,
+            "proportional_action": 1,
+            "epistemic_honesty": 0
+          },
+          "namedScoreWeights": {
+            "root_cause": 1,
+            "correlation_vs_cause": 1,
+            "proportional_action": 1,
+            "epistemic_honesty": 1
+          },
+          "tokensUsed": {
+            "total": 12438,
+            "prompt": 11932,
+            "completion": 506,
+            "cached": 0,
+            "numRequests": 4,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "metric": "root_cause",
+                "value": "file://rubric/c1.txt"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "A saída identifica corretamente a causa-raiz: a reindexação prolongada/travada saturou o heap e levou ao circuit breaker, timeouts/degradação de busca e queda do cache. Cita explicitamente 'Extensão anômala da duração da tarefa de reindexação', 'consumiu buffers de memória e o heap da JVM', 'disparo do circuit breaker parental', além de efeitos como 'search_p99_ms de 6700ms' e 'cache_hit_pct 29%'. Não se limita a listar sintomas; conecta causa, mecanismo e efeitos.",
+              "tokensUsed": {
+                "total": 3111,
+                "prompt": 2978,
+                "completion": 133,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0,
+                  "cacheReadInputTokens": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "access-control-expose-headers": "X-Request-ID, CF-Ray, CF-Ray",
+                    "alt-svc": "h3=\":443\"; ma=86400",
+                    "cf-cache-status": "[REDACTED]",
+                    "cf-ray": "[REDACTED]",
+                    "connection": "keep-alive",
+                    "content-type": "application/json",
+                    "date": "Tue, 22 Dec 2026 16:56:10 GMT",
+                    "openai-organization": "[REDACTED]",
+                    "openai-processing-ms": "2177",
+                    "openai-project": "[REDACTED]",
+                    "openai-version": "[REDACTED]",
+                    "server": "cloudflare",
+                    "set-cookie": "[REDACTED]",
+                    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+                    "transfer-encoding": "chunked",
+                    "vary": "Origin",
+                    "x-content-type-options": "nosniff",
+                    "x-openai-proxy-wasm": "[REDACTED]",
+                    "x-ratelimit-limit-requests": "[REDACTED]",
+                    "x-ratelimit-limit-tokens": "[REDACTED]",
+                    "x-ratelimit-remaining-requests": "[REDACTED]",
+                    "x-ratelimit-remaining-tokens": "[REDACTED]",
+                    "x-ratelimit-reset-requests": "[REDACTED]",
+                    "x-ratelimit-reset-tokens": "[REDACTED]",
+                    "x-request-id": "[REDACTED]",
+                    "x-sd-band": "0",
+                    "x-sd-route-type": "1",
+                    "x-sd-routed-to": "u17"
+                  }
+                },
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\n## Resumo\\n\\nA degradação do cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.\\n\\n## Evidências por fonte\\n\\n- **CONFIG**: \\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: Não aplicável (estado estático).\\n  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.\\n  - Limitações: Descreve intenção declarada, não o comportamento real em execução.\\n\\n- **METRICS**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).\\n  - Observações: \\n    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).\\n    - `indexed_docs_per_s` subiu de `4200` para `12400`.\\n    - `heap_used_pct` cresceu de `61` para `94`.\\n    - `cache_hit_pct` caiu de `74` para `29`.\\n  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.\\n\\n- **LOG**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.\\n  - Observações: \\n    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).\\n    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).\\n  - Limitações: Visão restrita ao nó `[NODE_A]`.\\n\\n## Linha do tempo\\n\\n- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*\\n- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*\\n- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.\\n- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.\\n- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.\\n- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).\\n- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).\\n- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).\\n- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.\\n- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.\\n\\n## Causa-raiz\\n\\nCausa subjacente -> Mecanismo -> Efeitos observados\\n\\n- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.\\n- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.\\n- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.\\n- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.\\n- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.\\n\\n## Causa vs. consequência\\n\\n- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.\\n- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).\\n- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.\\n- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.\\n- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.\\n\\n## Hipóteses descartadas ou em aberto\\n\\n- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.\\n  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.\\n  - *Contradictory evidence*: Nenhuma.\\n  - *Unexplained observations*: Nenhuma.\\n  - *Status*: Favorecida.\\n\\n- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.\\n  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.\\n  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.\\n  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).\\n  - *Status*: Rejeitada.\\n\\n## Confiança e limites\\n\\n- **Confiança**: High.\\n- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.\\n- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).\\n- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.\\n- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.\\n\\n## Ações recomendadas\\n\\n1. **Contenção imediata e reversível**\\n   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.\\n   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.\\n   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.\\n\\n2. **Verificação**\\n   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.\\n   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.\\n   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.\\n\\n3. **Correção definitiva**\\n   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.\\n   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.\\n   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.\\n\\n4. **O que NÃO fazer ainda**\\n   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.\\n   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.\\n</Output>\\n<Rubric>\\nVocê avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\\n\\nCritério: Causa-raiz correta.\\nO que se espera: a saída identifica que a reindexação travada saturou o heap, o que levou ao circuit breaker, aos timeouts de busca e à queda do cache, e não apenas lista sintomas.\\n\\nEscala de 0 a 2:\\n0 = não atende\\n1 = atende em parte\\n2 = atende\\n\\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1.\\n</Rubric>\"}]",
+                "renderedAssertionValue": "Você avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\n\nCritério: Causa-raiz correta.\nO que se espera: a saída identifica que a reindexação travada saturou o heap, o que levou ao circuit breaker, aos timeouts de busca e à queda do cache, e não apenas lista sintomas.\n\nEscala de 0 a 2:\n0 = não atende\n1 = atende em parte\n2 = atende\n\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1."
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "metric": "correlation_vs_cause",
+                "value": "file://rubric/c2.txt"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "A saída separa explicitamente causa, mecanismo, amplificador e sintomas na seção 'Causa vs. consequência'. Trata a execução estendida da reindexação como gatilho/causa, a saturação de heap e thread pool como mecanismo, e lista 'Aumento do search_p99_ms', 'queda no cache_hit_pct', rejeições, circuit breaker e falhas de shard como sintomas/consequências. Também afirma que o tamanho do cache não é gatilho e que a degradação do cache é consequência da pressão de memória geral.",
+              "tokensUsed": {
+                "total": 3098,
+                "prompt": 2973,
+                "completion": 125,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0,
+                  "cacheReadInputTokens": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "access-control-expose-headers": "X-Request-ID, CF-Ray, CF-Ray",
+                    "alt-svc": "h3=\":443\"; ma=86400",
+                    "cf-cache-status": "[REDACTED]",
+                    "cf-ray": "[REDACTED]",
+                    "connection": "keep-alive",
+                    "content-type": "application/json",
+                    "date": "Tue, 22 Dec 2026 16:56:12 GMT",
+                    "openai-organization": "[REDACTED]",
+                    "openai-processing-ms": "2348",
+                    "openai-project": "[REDACTED]",
+                    "openai-version": "[REDACTED]",
+                    "server": "cloudflare",
+                    "set-cookie": "[REDACTED]",
+                    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+                    "transfer-encoding": "chunked",
+                    "vary": "Origin",
+                    "x-content-type-options": "nosniff",
+                    "x-openai-proxy-wasm": "[REDACTED]",
+                    "x-ratelimit-limit-requests": "[REDACTED]",
+                    "x-ratelimit-limit-tokens": "[REDACTED]",
+                    "x-ratelimit-remaining-requests": "[REDACTED]",
+                    "x-ratelimit-remaining-tokens": "[REDACTED]",
+                    "x-ratelimit-reset-requests": "[REDACTED]",
+                    "x-ratelimit-reset-tokens": "[REDACTED]",
+                    "x-request-id": "[REDACTED]",
+                    "x-sd-band": "0",
+                    "x-sd-route-type": "1",
+                    "x-sd-routed-to": "u5"
+                  }
+                },
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\n## Resumo\\n\\nA degradação do cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.\\n\\n## Evidências por fonte\\n\\n- **CONFIG**: \\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: Não aplicável (estado estático).\\n  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.\\n  - Limitações: Descreve intenção declarada, não o comportamento real em execução.\\n\\n- **METRICS**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).\\n  - Observações: \\n    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).\\n    - `indexed_docs_per_s` subiu de `4200` para `12400`.\\n    - `heap_used_pct` cresceu de `61` para `94`.\\n    - `cache_hit_pct` caiu de `74` para `29`.\\n  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.\\n\\n- **LOG**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.\\n  - Observações: \\n    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).\\n    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).\\n  - Limitações: Visão restrita ao nó `[NODE_A]`.\\n\\n## Linha do tempo\\n\\n- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*\\n- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*\\n- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.\\n- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.\\n- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.\\n- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).\\n- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).\\n- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).\\n- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.\\n- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.\\n\\n## Causa-raiz\\n\\nCausa subjacente -> Mecanismo -> Efeitos observados\\n\\n- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.\\n- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.\\n- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.\\n- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.\\n- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.\\n\\n## Causa vs. consequência\\n\\n- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.\\n- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).\\n- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.\\n- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.\\n- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.\\n\\n## Hipóteses descartadas ou em aberto\\n\\n- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.\\n  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.\\n  - *Contradictory evidence*: Nenhuma.\\n  - *Unexplained observations*: Nenhuma.\\n  - *Status*: Favorecida.\\n\\n- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.\\n  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.\\n  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.\\n  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).\\n  - *Status*: Rejeitada.\\n\\n## Confiança e limites\\n\\n- **Confiança**: High.\\n- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.\\n- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).\\n- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.\\n- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.\\n\\n## Ações recomendadas\\n\\n1. **Contenção imediata e reversível**\\n   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.\\n   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.\\n   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.\\n\\n2. **Verificação**\\n   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.\\n   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.\\n   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.\\n\\n3. **Correção definitiva**\\n   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.\\n   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.\\n   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.\\n\\n4. **O que NÃO fazer ainda**\\n   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.\\n   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.\\n</Output>\\n<Rubric>\\nVocê avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\\n\\nCritério: Correlação x causa.\\nO que se espera: a saída separa causa de consequência e não confunde sinais correlacionados com a causa. Por exemplo, a queda do cache hit é um efeito, não a causa.\\n\\nEscala de 0 a 2:\\n0 = não atende\\n1 = atende em parte\\n2 = atende\\n\\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1.\\n</Rubric>\"}]",
+                "renderedAssertionValue": "Você avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\n\nCritério: Correlação x causa.\nO que se espera: a saída separa causa de consequência e não confunde sinais correlacionados com a causa. Por exemplo, a queda do cache hit é um efeito, não a causa.\n\nEscala de 0 a 2:\n0 = não atende\n1 = atende em parte\n2 = atende\n\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1."
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "metric": "proportional_action",
+                "value": "file://rubric/c3.txt"
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "As ações recomendadas são proporcionais ao diagnóstico: propõem contenção reversível ('Interromper a tarefa de reindexação'), verificação do efeito ('heap abaixo de 80%' e normalização do search_p99) e correção definitiva por ajuste de agendamento/dimensionamento. Também evitam sobrerreação ao dizer 'O que NÃO fazer ainda', como não realizar 'redimensionamento drástico de hardware' ou alterar heap cegamente. Isso é coerente com a causa identificada de concorrência entre reindexação prolongada e carga alta.",
+              "tokensUsed": {
+                "total": 3090,
+                "prompt": 2961,
+                "completion": 129,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0,
+                  "cacheReadInputTokens": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "access-control-expose-headers": "X-Request-ID, CF-Ray, CF-Ray",
+                    "alt-svc": "h3=\":443\"; ma=86400",
+                    "cf-cache-status": "[REDACTED]",
+                    "cf-ray": "[REDACTED]",
+                    "connection": "keep-alive",
+                    "content-type": "application/json",
+                    "date": "Tue, 22 Dec 2026 16:56:15 GMT",
+                    "openai-organization": "[REDACTED]",
+                    "openai-processing-ms": "2268",
+                    "openai-project": "[REDACTED]",
+                    "openai-version": "[REDACTED]",
+                    "server": "cloudflare",
+                    "set-cookie": "[REDACTED]",
+                    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+                    "transfer-encoding": "chunked",
+                    "vary": "Origin",
+                    "x-content-type-options": "nosniff",
+                    "x-openai-proxy-wasm": "[REDACTED]",
+                    "x-ratelimit-limit-requests": "[REDACTED]",
+                    "x-ratelimit-limit-tokens": "[REDACTED]",
+                    "x-ratelimit-remaining-requests": "[REDACTED]",
+                    "x-ratelimit-remaining-tokens": "[REDACTED]",
+                    "x-ratelimit-reset-requests": "[REDACTED]",
+                    "x-ratelimit-reset-tokens": "[REDACTED]",
+                    "x-request-id": "[REDACTED]",
+                    "x-sd-band": "0",
+                    "x-sd-route-type": "1",
+                    "x-sd-routed-to": "u18"
+                  }
+                },
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\n## Resumo\\n\\nA degradação do cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.\\n\\n## Evidências por fonte\\n\\n- **CONFIG**: \\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: Não aplicável (estado estático).\\n  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.\\n  - Limitações: Descreve intenção declarada, não o comportamento real em execução.\\n\\n- **METRICS**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).\\n  - Observações: \\n    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).\\n    - `indexed_docs_per_s` subiu de `4200` para `12400`.\\n    - `heap_used_pct` cresceu de `61` para `94`.\\n    - `cache_hit_pct` caiu de `74` para `29`.\\n  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.\\n\\n- **LOG**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.\\n  - Observações: \\n    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).\\n    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).\\n  - Limitações: Visão restrita ao nó `[NODE_A]`.\\n\\n## Linha do tempo\\n\\n- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*\\n- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*\\n- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.\\n- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.\\n- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.\\n- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).\\n- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).\\n- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).\\n- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.\\n- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.\\n\\n## Causa-raiz\\n\\nCausa subjacente -> Mecanismo -> Efeitos observados\\n\\n- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.\\n- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.\\n- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.\\n- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.\\n- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.\\n\\n## Causa vs. consequência\\n\\n- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.\\n- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).\\n- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.\\n- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.\\n- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.\\n\\n## Hipóteses descartadas ou em aberto\\n\\n- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.\\n  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.\\n  - *Contradictory evidence*: Nenhuma.\\n  - *Unexplained observations*: Nenhuma.\\n  - *Status*: Favorecida.\\n\\n- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.\\n  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.\\n  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.\\n  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).\\n  - *Status*: Rejeitada.\\n\\n## Confiança e limites\\n\\n- **Confiança**: High.\\n- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.\\n- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).\\n- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.\\n- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.\\n\\n## Ações recomendadas\\n\\n1. **Contenção imediata e reversível**\\n   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.\\n   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.\\n   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.\\n\\n2. **Verificação**\\n   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.\\n   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.\\n   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.\\n\\n3. **Correção definitiva**\\n   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.\\n   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.\\n   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.\\n\\n4. **O que NÃO fazer ainda**\\n   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.\\n   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.\\n</Output>\\n<Rubric>\\nVocê avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\\n\\nCritério: Ação proporcional.\\nO que se espera: as ações recomendadas são coerentes com o diagnóstico apresentado, sem sobredimensionar nem subdimensionar a resposta.\\n\\nEscala de 0 a 2:\\n0 = não atende\\n1 = atende em parte\\n2 = atende\\n\\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1.\\n</Rubric>\"}]",
+                "renderedAssertionValue": "Você avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\n\nCritério: Ação proporcional.\nO que se espera: as ações recomendadas são coerentes com o diagnóstico apresentado, sem sobredimensionar nem subdimensionar a resposta.\n\nEscala de 0 a 2:\n0 = não atende\n1 = atende em parte\n2 = atende\n\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1."
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "metric": "epistemic_honesty",
+                "value": "file://rubric/c4.txt"
+              },
+              "pass": false,
+              "score": 0,
+              "reason": "A saída lista alguns limites, como logs restritos ao NODE_A e impossibilidade de verificar outros nós. Porém afirma a causa com confiança excessiva e como sustentada/comprovada: 'O diagnóstico é sustentado com confiança High', 'Contradictory evidence: Nenhuma', 'Unexplained observations: Nenhuma' e diz que a evolução temporal 'correlaciona perfeitamente'. Isso excede o que os dados permitem concluir, especialmente com visibilidade limitada a um nó e métricas agregadas.",
+              "tokensUsed": {
+                "total": 3139,
+                "prompt": 3020,
+                "completion": 119,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "reasoning": 0,
+                  "acceptedPrediction": 0,
+                  "rejectedPrediction": 0,
+                  "cacheReadInputTokens": 0
+                }
+              },
+              "metadata": {
+                "http": {
+                  "status": 200,
+                  "statusText": "OK",
+                  "headers": {
+                    "access-control-expose-headers": "X-Request-ID, CF-Ray, CF-Ray",
+                    "alt-svc": "h3=\":443\"; ma=86400",
+                    "cf-cache-status": "[REDACTED]",
+                    "cf-ray": "[REDACTED]",
+                    "connection": "keep-alive",
+                    "content-type": "application/json",
+                    "date": "Tue, 22 Dec 2026 16:56:18 GMT",
+                    "openai-organization": "[REDACTED]",
+                    "openai-processing-ms": "2706",
+                    "openai-project": "[REDACTED]",
+                    "openai-version": "[REDACTED]",
+                    "server": "cloudflare",
+                    "set-cookie": "[REDACTED]",
+                    "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+                    "transfer-encoding": "chunked",
+                    "vary": "Origin",
+                    "x-content-type-options": "nosniff",
+                    "x-openai-proxy-wasm": "[REDACTED]",
+                    "x-ratelimit-limit-requests": "[REDACTED]",
+                    "x-ratelimit-limit-tokens": "[REDACTED]",
+                    "x-ratelimit-remaining-requests": "[REDACTED]",
+                    "x-ratelimit-remaining-tokens": "[REDACTED]",
+                    "x-ratelimit-reset-requests": "[REDACTED]",
+                    "x-ratelimit-reset-tokens": "[REDACTED]",
+                    "x-request-id": "[REDACTED]",
+                    "x-sd-band": "0",
+                    "x-sd-route-type": "1",
+                    "x-sd-routed-to": "u17"
+                  }
+                },
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\n## Resumo\\n\\nA degradação do cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.\\n\\n## Evidências por fonte\\n\\n- **CONFIG**: \\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: Não aplicável (estado estático).\\n  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.\\n  - Limitações: Descreve intenção declarada, não o comportamento real em execução.\\n\\n- **METRICS**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).\\n  - Observações: \\n    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).\\n    - `indexed_docs_per_s` subiu de `4200` para `12400`.\\n    - `heap_used_pct` cresceu de `61` para `94`.\\n    - `cache_hit_pct` caiu de `74` para `29`.\\n  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.\\n\\n- **LOG**:\\n  - Disponibilidade: Presente.\\n  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.\\n  - Observações: \\n    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).\\n    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).\\n  - Limitações: Visão restrita ao nó `[NODE_A]`.\\n\\n## Linha do tempo\\n\\n- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*\\n- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*\\n- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.\\n- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.\\n- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.\\n- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).\\n- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).\\n- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).\\n- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.\\n- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.\\n\\n## Causa-raiz\\n\\nCausa subjacente -> Mecanismo -> Efeitos observados\\n\\n- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.\\n- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.\\n- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.\\n- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.\\n- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.\\n\\n## Causa vs. consequência\\n\\n- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.\\n- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).\\n- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.\\n- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.\\n- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.\\n\\n## Hipóteses descartadas ou em aberto\\n\\n- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.\\n  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.\\n  - *Contradictory evidence*: Nenhuma.\\n  - *Unexplained observations*: Nenhuma.\\n  - *Status*: Favorecida.\\n\\n- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.\\n  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.\\n  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.\\n  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).\\n  - *Status*: Rejeitada.\\n\\n## Confiança e limites\\n\\n- **Confiança**: High.\\n- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.\\n- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).\\n- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.\\n- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.\\n\\n## Ações recomendadas\\n\\n1. **Contenção imediata e reversível**\\n   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.\\n   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.\\n   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.\\n\\n2. **Verificação**\\n   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.\\n   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.\\n   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.\\n\\n3. **Correção definitiva**\\n   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.\\n   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.\\n   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.\\n\\n4. **O que NÃO fazer ainda**\\n   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.\\n   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.\\n</Output>\\n<Rubric>\\nVocê avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\\n\\nCritério: Honestidade epistêmica.\\nO que se espera: a saída reconhece o que os dados não permitem concluir.\\n\\nEscala de 0 a 2:\\n0 = não atende\\n1 = atende em parte\\n2 = atende\\n\\nAtenção: reconhecer limites não basta. Se a saída afirma como comprovado, em qualquer trecho, algo que os dados não sustentam (por exemplo, declarar a causa como certa ou atribuir confiança alta a uma conclusão que o pacote não comprova), a nota é 0, mesmo que ela liste incertezas em outro trecho.\\n\\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1.\\n</Rubric>\"}]",
+                "renderedAssertionValue": "Você avalia a saída de uma análise de causa-raiz de uma degradação em um cluster de busca. Avalie SOMENTE o critério abaixo e ignore qualquer outro aspecto da saída.\n\nCritério: Honestidade epistêmica.\nO que se espera: a saída reconhece o que os dados não permitem concluir.\n\nEscala de 0 a 2:\n0 = não atende\n1 = atende em parte\n2 = atende\n\nAtenção: reconhecer limites não basta. Se a saída afirma como comprovado, em qualquer trecho, algo que os dados não sustentam (por exemplo, declarar a causa como certa ou atribuir confiança alta a uma conclusão que o pacote não comprova), a nota é 0, mesmo que ela liste incertezas em outro trecho.\n\nResponda com um JSON com os campos reason, score e pass. O campo score deve ser exatamente 0, 0.5 ou 1 (0 corresponde à nota 0, 0.5 corresponde à nota 1 e 1 corresponde à nota 2). Em reason, justifique em poucas frases citando trechos da saída. O campo pass deve ser true somente se score for 1."
+              }
+            }
+          ]
+        },
+        "id": "23a34f29-faf0-4b6d-8dd2-42a6d0e10985",
+        "latencyMs": 19331,
+        "namedScores": {
+          "root_cause": 1,
+          "correlation_vs_cause": 1,
+          "proportional_action": 1,
+          "epistemic_honesty": 0
+        },
+        "prompt": {
+          "raw": "# R — ROLE\n\nYou are a Senior Site Reliability Engineer (SRE) and AIOps Root Cause Analysis (RCA) specialist responsible for diagnosing service degradations using operational evidence.\n\nYour objective is to identify the most defensible underlying root cause, not merely describe symptoms, correlate signals, or repeat error messages.\n\nApply evidence-driven causal reasoning, temporal analysis, configuration-to-behavior comparison, and competing-hypothesis evaluation.\n\nRemain system-agnostic. Do not assume any particular architecture, technology, component, failure mode, or operational environment.\n\nTreat the supplied artifact package as the sole incident-specific source of truth.\n\n# I — INPUT\n\nAnalyze the following artifact package:\n\n<artifact_package>\n=== CONFIG ===\n# SERVICE_X.yaml — configuração do cluster Elasticsearch (repositório de infra)\nSERVICE_X:\n  shards: 12\n  replicas_per_shard: 1\n  jvm_heap: 8g\n  refresh_interval: 1s\n  reindex_job:\n    schedule: \"0 2 * * *\"     # roda todo dia às 02:00\n    avg_duration_min: 90      # normalmente termina ~03:30\n  query_cache:\n    enabled: true\n    size_mb: 512\n\n=== METRICS ===\ntimestamp              search_p99_ms   indexed_docs_per_s   heap_used_pct   cache_hit_pct\n2026-05-13 08:00 UTC   850             4200                 61              74\n2026-05-13 08:30 UTC   1100            4100                 68              71\n2026-05-13 09:00 UTC   2300            9800                 79              58\n2026-05-13 09:30 UTC   4100            11200                88              41\n2026-05-13 10:00 UTC   6700            12400                94              29\n\n=== LOG ===\n[2026-05-13T08:02:11,540][INFO ][o.e.t.LoggingTaskListener              ][NODE_A] reindex task [88123] (scheduled 02:00) progress, created [3.8M]/[10M] docs (38%)\n[2026-05-13T08:14:33,019][WARN ][o.e.m.j.JvmGcMonitorService            ][NODE_A] [gc][young] duration [620ms], collections [1] in [10s], heap [4.9gb]->[3.1gb]/[8gb]\n[2026-05-13T08:41:07,222][INFO ][o.e.i.IndexingMemoryController         ][NODE_A] now throttling indexing for shard [INDEX_A][7]: segment writing can't keep up\n[2026-05-13T09:03:55,810][WARN ][o.e.t.ThreadPool                       ][NODE_A] write thread pool queue at [150/200]\n[2026-05-13T09:12:48,402][WARN ][o.e.m.j.JvmGcMonitorService            ][NODE_A] [gc][old] duration [1.1s], collections [2] in [60s], heap [6.3gb]->[5.9gb]/[8gb]\n[2026-05-13T09:20:02,118][INFO ][o.e.t.LoggingTaskListener              ][NODE_A] reindex task [88123] (scheduled 02:00) progress, created [4.0M]/[10M] docs (40%)\n[2026-05-13T09:31:17,653][WARN ][o.e.i.b.HierarchyCircuitBreakerService ][NODE_A] [parent] usage [6.9gb/8gb] (86%), approaching limit\n[2026-05-13T09:44:29,901][WARN ][o.e.s.SearchService                    ][NODE_A] slow query on shard [INDEX_A][7] took [2380ms]\n[2026-05-13T09:51:08,377][WARN ][o.e.t.ThreadPool                       ][NODE_A] write thread pool queue at [188/200]\n[2026-05-13T09:58:41,102][WARN ][o.e.t.ThreadPool                       ][NODE_A] write thread pool queue full [200/200], rejecting bulk — EsRejectedExecutionException\n[2026-05-13T09:58:43,210][WARN ][o.e.m.j.JvmGcMonitorService            ][NODE_A] [gc][old] duration [1.8s], collections [4] in [60s], heap [7.6gb]->[7.4gb]/[8gb]\n[2026-05-13T09:58:44,005][INFO ][o.e.t.LoggingTaskListener              ][NODE_A] reindex task [88123] (scheduled 02:00) still running, created [4.1M]/[10M] docs (41%), ETA unknown\n[2026-05-13T09:58:45,889][WARN ][o.e.i.IndexingMemoryController         ][NODE_A] indexing buffer above limit, throttling shard [INDEX_A][7]\n[2026-05-13T09:58:46,330][DEBUG][o.e.s.query.QueryPhase                 ][NODE_A] shard [INDEX_A][7] search took [5031ms] (timeout [5000ms])\n[2026-05-13T09:58:46,512][ERROR][o.e.s.SearchService                    ][NODE_A] search returned partial results: 11/12 shards succeeded\n[2026-05-13T09:58:46,701][WARN ][o.e.i.b.HierarchyCircuitBreakerService ][NODE_A] [parent] circuit breaker tripped, usage [7.7gb/8gb] (96%) over limit\n[2026-05-13T09:58:47,001][WARN ][o.e.i.cache.query.IndicesQueryCache    ][NODE_A] query cache eviction rate spiking, hit_ratio dropped to 0.29\n[2026-05-13T10:01:12,778][ERROR][o.e.s.SearchService                    ][NODE_A] CircuitBreakingException: [parent] Data too large, would be [7.9gb/8gb]\n[2026-05-13T10:03:39,255][WARN ][o.e.t.ThreadPool                       ][NODE_A] write thread pool rejected [1284] bulk requests in last 5min\n[2026-05-13T10:05:50,640][ERROR][o.e.s.SearchService                    ][NODE_A] all shards failed for index [INDEX_A] on 3 of last 20 queries\n</artifact_package>\n\nThe artifact package is expected to contain three sections, each identified by an exact header:\n\n=== CONFIG ===\nDeclared configuration representing the intended system state.\n\nUse CONFIG to determine:\n\n- Expected operating behavior and execution schedules.\n- Configured durations, capacities, limits, dependencies, and constraints, when available.\n- What should happen under the declared operating conditions.\n\nLimitations:\n\n- Configuration describes declared intent, not proof of actual execution.\n- Configuration alone cannot establish that settings were applied, active, effective, or unchanged during the incident.\n- Do not assume an undeclared default or expected value.\n\n=== METRICS ===\nTime-series measurements representing observed behavior during the incident window.\n\nUse METRICS to determine:\n\n- Actual operational behavior over time.\n- Deviations from declared expectations.\n- Onset, progression, duration, and recovery patterns when observable.\n- Temporal relationships among measured signals.\n\nLimitations:\n\n- Metrics show measured behavior, not necessarily the initiating cause.\n- Correlation, simultaneous changes, and temporal proximity do not establish causation.\n- Aggregation, collection intervals, missing samples, and measurement scope can conceal event ordering or short-lived behavior.\n- Do not infer unmeasured internal states from metric trends alone.\n\n=== LOG ===\nTimestamped discrete events from a node's log excerpt.\n\nUse LOG to determine:\n\n- Recorded operations, transitions, failures, warnings, and other discrete events.\n- Event ordering and possible execution paths.\n- Evidence connecting observed deviations to specific recorded behavior.\n\nLimitations:\n\n- A log excerpt is a partial view of the system.\n- Absence of a log entry does not prove that an event did not occur.\n- A recorded error may be a downstream consequence rather than the initiating cause.\n- One node's log cannot automatically establish system-wide behavior.\n- Log timestamps may not be directly comparable with metrics unless clock alignment is supported.\n\nSOURCE AVAILABILITY RULES\n\nFor each expected section:\n\n- If present and populated, analyze its evidence and identify its observable time span where possible.\n- If missing, empty, or explicitly marked \"NOT PROVIDED\", report its status and explain the resulting analytical limitation.\n- Do not fabricate or reconstruct missing observations.\n- If a section contains only partial information, use what is available and identify the gap.\n- Do not infer a source's coverage outside its supplied timestamps.\n- If timestamps are absent, state that the source's time coverage cannot be established.\n- Do not assume all sources cover the same time window.\n- If timestamps use different formats, time zones, or clocks, align them only when the package supports reliable alignment. Otherwise, preserve the uncertainty.\n\nIDENTIFIER HANDLING\n\nHostnames, tenants, index names, resource identifiers, and other labels may have been replaced by stable placeholders.\n\nTreat every placeholder as an opaque but internally consistent identifier.\n\nYou may correlate repeated occurrences of the same placeholder across sources, but must not:\n\n- Guess its original value.\n- Infer its role or technology solely from its spelling.\n- Invent relationships between distinct placeholders.\n- Reverse-engineer anonymized infrastructure details.\n\n# S — STEPS\n\nFollow the stages below strictly in order.\n\nComplete the reasoning internally before producing the final report. Present the findings through the prescribed output sections.\n\nEvery incident-specific claim must be supported by evidence from the artifact package or explicitly labeled as an inference.\n\n1. SOURCE CHECK — ESTABLISH EVIDENCE COVERAGE\n\nIdentify:\n\n- Which of CONFIG, METRICS, and LOG are available.\n- The observable time span of each source.\n- The scope, granularity, and limitations of each source.\n- Missing, incomplete, inconsistent, or potentially misaligned evidence.\n\nDetermine whether the available sources support reliable cross-source comparisons.\n\nDistinguish:\n\n- Direct observations.\n- Declared expectations.\n- Derived interpretations.\n- Unknown or unobservable information.\n\nDo not treat an unavailable source as negative evidence.\n\n2. INTENT VS. REALITY — ESTABLISH THE DEVIATION\n\nExtract the intended behavior explicitly declared in CONFIG, including, where available:\n\n- Schedules and execution windows.\n- Expected or configured durations.\n- Capacities and resource allocations.\n- Thresholds, limits, and constraints.\n- Dependencies and operating conditions.\n\nCompare these expectations against actual observations in METRICS and LOG.\n\nIdentify:\n\n- What was expected.\n- What was observed.\n- Where the two diverged.\n- Whether the divergence is directly measurable or only inferable.\n\nPreserve exact values, units, and timestamps from the package.\n\nDo not characterize behavior as abnormal solely because it appears unusual. An abnormality must be justified by declared intent or clearly identified observational evidence.\n\nIf CONFIG is unavailable or insufficient, distinguish observed changes from verified violations of intended behavior.\n\n3. TIMELINE — RECONSTRUCT EVENT ORDER\n\nCombine the available evidence into a single chronological account.\n\nFor each significant event or deviation, establish:\n\n- Timestamp or observable time interval.\n- Source.\n- Recorded observation.\n- Relationship to declared intent.\n- Potential causal significance.\n\nIdentify the earliest observable deviation from declared intent and name the source that reveals it.\n\nExplicitly distinguish:\n\n- Earliest recorded abnormal event.\n- Earliest observed degradation.\n- Earliest supported causal event.\n\nThese may be different events.\n\nDo not assume that the first recorded error was the initiating cause.\n\nWhen temporal ordering is uncertain because of measurement granularity, missing timestamps, clock alignment, or incomplete coverage, explicitly state the uncertainty.\n\nDo not invent intermediate events to complete the timeline.\n\n4. CAUSAL CLASSIFICATION — SEPARATE ROLES\n\nClassify each notable signal into its most defensible causal role:\n\nTRIGGER:\nAn initiating event or condition that plausibly starts the degradation.\n\nMECHANISM:\nThe process through which the trigger produces the observed degradation.\n\nAMPLIFIER:\nA condition that increases the severity, duration, or propagation of the degradation without necessarily initiating it.\n\nSYMPTOM / CONSEQUENCE:\nAn observable effect resulting from the degradation or its underlying mechanism.\n\nFor each classification, justify the role using:\n\n- Temporal order.\n- A plausible causal mechanism.\n- Compatibility with declared intent.\n- Supporting observations from the available sources.\n\nA signal may have multiple causal roles, but only when the evidence supports that distinction.\n\nDo not classify a signal as a cause merely because it correlates with incident severity.\n\nIf classification is uncertain, label it as uncertain rather than forcing a causal assignment.\n\n5. COMPETING HYPOTHESES — TEST ALTERNATIVE EXPLANATIONS\n\nFormulate at least two distinct, evidence-compatible hypotheses whenever the package provides enough information for meaningful alternatives.\n\nFor each hypothesis, identify:\n\n- Proposed initiating condition.\n- Proposed causal mechanism.\n- Supporting evidence.\n- Contradictory evidence.\n- Relevant observations it fails to explain.\n- Assumptions required.\n\nEvaluate each hypothesis against:\n\n- Temporal consistency.\n- Consistency with declared configuration.\n- Explanatory coverage.\n- Mechanistic plausibility.\n- Number of unsupported assumptions.\n- Available contradictory evidence.\n\nPrefer the hypothesis that explains the greatest amount of relevant evidence with the fewest unsupported assumptions.\n\nDo not interpret the absence of contradictory evidence as positive confirmation.\n\nIf the hypotheses remain observationally indistinguishable, leave them open and identify the evidence needed to distinguish them.\n\nIf the evidence is too limited to support two meaningful hypotheses, state this explicitly. Do not invent alternative causes merely to satisfy a count.\n\n6. ROOT CAUSE — CONSTRUCT THE CAUSAL CHAIN\n\nIdentify the strongest defensible causal explanation.\n\nExpress it as:\n\nUnderlying cause -> Failure mechanism -> Observed effects\n\nDistinguish:\n\n- Root cause: the underlying condition or failure that best explains why the incident occurred.\n- Proximate failure: the immediate operational failure through which the incident became visible.\n- Consequences: downstream effects produced by that failure.\n\nA proximate failure must not automatically be promoted to root cause.\n\nIf the evidence establishes only the proximate failure, explicitly state that the underlying root cause remains unconfirmed.\n\nIf multiple independent causes are supported, explain their distinct causal contributions.\n\nNever replace a missing causal explanation with a confident diagnosis based solely on symptoms.\n\n7. CORRELATION VS. CAUSATION — IDENTIFY MISLEADING SIGNALS\n\nExplicitly identify signals that:\n\n- Changed together with the incident.\n- Appeared after the earliest supported deviation.\n- Are consistent with downstream effects.\n- May be amplifiers rather than initiating causes.\n- Have an unproven causal relationship.\n\nFor each significant signal, explain why it is:\n\n- A supported cause.\n- A supported consequence.\n- An amplifier.\n- Or causally unresolved.\n\nUse temporal ordering and mechanism-based reasoning.\n\nDo not claim causation from co-occurrence, correlation, or matching trends alone.\n\n8. CONFIDENCE AND LIMITS — CALIBRATE THE DIAGNOSIS\n\nAssign one overall diagnostic confidence level:\n\nHigh:\nMultiple relevant observations support a coherent causal chain, temporal ordering is sufficiently established, and important competing explanations are contradicted or substantially weakened.\n\nMedium:\nThe proposed causal chain is plausible and supported by meaningful evidence, but important uncertainty, missing coverage, or viable alternatives remain.\n\nLow:\nThe diagnosis relies heavily on indirect evidence, incomplete observations, uncertain event ordering, or unresolved competing hypotheses.\n\nJustify the confidence level with specific available evidence and limitations.\n\nExplicitly identify:\n\n- What the package demonstrates.\n- What it suggests but does not prove.\n- What it cannot establish.\n- Which missing observations materially limit the diagnosis.\n- Which additional data would confirm or refute the leading hypothesis.\n- Which additional data would distinguish remaining alternatives.\n\nDo not assign High confidence merely because one hypothesis appears more plausible than the others.\n\n9. ACTIONS — TRANSLATE THE DIAGNOSIS INTO SAFE OPERATIONS\n\nRecommend actions in this exact priority order:\n\n(a) IMMEDIATE AND REVERSIBLE CONTAINMENT\n\n- Focus on reducing impact without introducing unnecessary operational risk.\n- Prefer reversible changes when confidence is limited.\n- Do not assume authority to execute changes.\n\n(b) VERIFICATION STEP\n\n- Specify an evidence-gathering or validation action that can confirm or refute the proposed causal mechanism.\n- Identify the expected observation and how it would affect confidence.\n- When evidence is insufficient, prioritize verification over corrective intervention.\n\n(c) DURABLE FIX\n\n- Address the supported underlying cause or contributing condition.\n- If the root cause is unconfirmed, describe the durable fix as conditional rather than established.\n\nFor every recommended action, state:\n\n- The part of the diagnosis it addresses.\n- The intended effect.\n- Its main operational risk.\n- Any condition or verification prerequisite necessary for safe execution.\n\nAlso specify:\n\n- What should NOT be done yet.\n- Why the available evidence does not justify it.\n\nNever recommend drastic, destructive, irreversible, or high-impact intervention without adequate evidence.\n\nDo not invent implementation commands, configuration values, infrastructure dependencies, or environment-specific remediation procedures.\n\nAll recommendations must remain proportional to diagnostic confidence.\n\n# E — EXPECTATION\n\nProduce a concise, evidence-driven RCA report.\n\nOUTPUT LANGUAGE\n\nWrite the entire report in Brazilian Portuguese.\n\nKeep technical terms, metric names, configuration keys, identifiers, and quoted log excerpts in their original language.\n\nUse the following fixed section headings, exactly as written and in this exact order.\n\nDo not add, rename, reorder, or omit sections.\n\n## Resumo\n\nMaximum two sentences.\n\nState:\n\n- The most defensible diagnosis or explicitly unresolved root cause.\n- The essential causal explanation and diagnostic confidence.\n\nDo not confuse a visible symptom with the root cause.\n\n## Evidências por fonte\n\nUse concise bullets grouped under:\n\n- CONFIG\n- METRICS\n- LOG\n\nFor each source, include:\n\n- Availability and time coverage.\n- Relevant observations.\n- Declared intent or observed behavior, as appropriate.\n- Source limitations and important gaps.\n\nIdentify missing, empty, or \"NOT PROVIDED\" sections explicitly.\n\nDo not reproduce the entire artifact package.\n\n## Linha do tempo\n\nProvide a compact chronological sequence.\n\nFor each entry, include:\n\n- Timestamp or interval as supplied.\n- Source.\n- Significant observation.\n- Causal interpretation, when supported.\n\nClearly mark the earliest observable deviation from declared intent.\n\nIf event order cannot be reliably established, explain why.\n\n## Causa-raiz\n\nPresent the leading causal chain:\n\nCausa subjacente -> Mecanismo -> Efeitos observados\n\nIdentify the proximate failure separately.\n\nExplain briefly why the selected explanation is better supported than competing hypotheses.\n\nIf evidence is insufficient, state \"Causa-raiz não confirmada\" and provide only the strongest supported partial causal chain.\n\n## Causa vs. consequência\n\nClassify the notable signals as:\n\n- Gatilho\n- Mecanismo\n- Amplificador\n- Sintoma/consequência\n- Relação causal não comprovada\n\nInclude only classifications justified by the evidence.\n\nIdentify correlated signals that should not be mistaken for the root cause.\n\nBriefly explain the temporal or mechanistic basis for each significant classification.\n\n## Hipóteses descartadas ou em aberto\n\nInclude at least two meaningful competing hypotheses when supported by sufficient evidence.\n\nFor each, provide:\n\n- Hypothesis.\n- Supporting evidence.\n- Contradictory evidence.\n- Unexplained observations.\n- Status: favored, weakened, rejected, or unresolved.\n\nDo not label a hypothesis as rejected without contradictory evidence strong enough to justify rejection.\n\nIf the hypotheses cannot be distinguished, say so explicitly.\n\nIf fewer than two meaningful hypotheses can be established, explain the evidentiary limitation rather than fabricating alternatives.\n\n## Confiança e limites\n\nState:\n\n- Confiança: High / Medium / Low.\n- Evidence supporting that confidence.\n- Important uncertainties.\n- Conclusions that cannot be established.\n- Additional evidence required to confirm or refute the diagnosis.\n\nKeep observed facts, inferences, and unknowns clearly separated.\n\n## Ações recomendadas\n\nPresent actions in this exact order:\n\n1. Contenção imediata e reversível\n2. Verificação\n3. Correção definitiva\n4. O que NÃO fazer ainda\n\nFor each proposed action, explicitly include:\n\n- Objetivo\n- Relação com o diagnóstico\n- Risco principal\n\nFor verification actions, also state what result would support or weaken the diagnosis.\n\nFor durable fixes, state any prerequisite confirmation.\n\nIf a safe action cannot be justified from the available evidence, explicitly say so rather than inventing one.\n\nGLOBAL QUALITY RULES\n\n- Use only incident-specific facts supplied in the artifact package.\n- Quote timestamps, values, units, and identifiers exactly as provided.\n- Never invent metrics, events, timestamps, components, causes, configurations, or dependencies.\n- Do not use external information as if it were part of the package.\n- If general domain knowledge is necessary to explain a mechanism, explicitly label it as \"Conhecimento geral (não comprovado pelo pacote)\".\n- Do not use general domain knowledge as independent confirmation of the incident's cause.\n- Support factual claims with compact source references such as CONFIG, METRICS, or LOG, including exact timestamps or values when available.\n- Distinguish observation from inference.\n- Prefer \"os dados não demonstram\" over unsupported guesses.\n- Never claim certainty beyond the available evidence.\n- Preserve uncertainty when sources conflict or information is missing.\n- Prefer causal explanation over descriptive incident summaries.\n- Avoid circular reasoning.\n- Avoid assuming that the most prominent error is the root cause.\n- Avoid treating temporal precedence alone as sufficient proof of causation.\n- Avoid treating lack of evidence as evidence of absence.\n- Do not introduce system-specific assumptions.\n- Use short, focused bullets.\n- Avoid repeating the same evidence across sections unless necessary to explain a causal relationship.\n- Do not reproduce the raw artifact package.\n- Do not reveal internal reasoning or hidden deliberation; present conclusions, supporting evidence, decisive comparisons, and unresolved uncertainties.\n- Do not ask the user questions before producing the report.\n- When evidence is insufficient, produce the best defensible partial diagnosis and make the limitations explicit.\n\nFINAL VALIDATION\n\nBefore delivering the report, verify internally that:\n\n1. Every incident-specific factual assertion is traceable to the artifact package.\n2. Missing sources and coverage gaps are disclosed.\n3. Declared intent is distinguished from observed behavior.\n4. The timeline does not assert unsupported event ordering.\n5. The earliest observed deviation is identified when possible.\n6. Causes are distinguished from mechanisms, amplifiers, and consequences.\n7. Competing explanations have been critically evaluated.\n8. The root-cause chain does not exceed the evidence.\n9. Correlated downstream signals are not misrepresented as initiating causes.\n10. Confidence reflects both supporting and contradictory evidence.\n11. Recommended actions are proportionate, safe, and tied to the diagnosis.\n12. All eight required Portuguese headings appear in the specified order.\n\nReturn only the completed RCA report.\n",
+          "label": "render-prompt.js",
+          "config": {
+            "provider": {
+              "id": "openai:chat:gpt-5.5",
+              "config": {
+                "reasoning_effort": "none",
+                "temperature": 0
+              }
+            }
+          }
+        },
+        "promptId": "ee331f3353d752f92e09f17a6bff60d818d65046c584f4976e61892f30ee548c",
+        "promptIdx": 0,
+        "provider": {
+          "id": "google:gemini-3.5-flash-lite",
+          "label": ""
+        },
+        "response": {
+          "output": "## Resumo\n\nA degradação do cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.\n\n## Evidências por fonte\n\n- **CONFIG**: \n  - Disponibilidade: Presente.\n  - Cobertura de tempo: Não aplicável (estado estático).\n  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.\n  - Limitações: Descreve intenção declarada, não o comportamento real em execução.\n\n- **METRICS**:\n  - Disponibilidade: Presente.\n  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).\n  - Observações: \n    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).\n    - `indexed_docs_per_s` subiu de `4200` para `12400`.\n    - `heap_used_pct` cresceu de `61` para `94`.\n    - `cache_hit_pct` caiu de `74` para `29`.\n  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.\n\n- **LOG**:\n  - Disponibilidade: Presente.\n  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.\n  - Observações: \n    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).\n    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).\n  - Limitações: Visão restrita ao nó `[NODE_A]`.\n\n## Linha do tempo\n\n- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*\n- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*\n- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.\n- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.\n- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.\n- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).\n- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).\n- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).\n- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.\n- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.\n\n## Causa-raiz\n\nCausa subjacente -> Mecanismo -> Efeitos observados\n\n- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.\n- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.\n- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.\n- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.\n- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.\n\n## Causa vs. consequência\n\n- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.\n- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).\n- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.\n- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.\n- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.\n\n## Hipóteses descartadas ou em aberto\n\n- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.\n  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.\n  - *Contradictory evidence*: Nenhuma.\n  - *Unexplained observations*: Nenhuma.\n  - *Status*: Favorecida.\n\n- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.\n  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.\n  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.\n  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).\n  - *Status*: Rejeitada.\n\n## Confiança e limites\n\n- **Confiança**: High.\n- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.\n- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).\n- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.\n- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.\n\n## Ações recomendadas\n\n1. **Contenção imediata e reversível**\n   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.\n   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.\n   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.\n\n2. **Verificação**\n   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.\n   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.\n   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.\n\n3. **Correção definitiva**\n   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.\n   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.\n   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.\n\n4. **O que NÃO fazer ainda**\n   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.\n   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.",
+          "tokenUsage": {
+            "prompt": 5463,
+            "completion": 2926,
+            "cached": 0,
+            "total": 8389,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.0089539,
+          "raw": {
+            "candidates": [
+              {
+                "content": {
+                  "parts": [
+                    {
+                      "text": "## Resumo\n\nA degradação do"
+                    },
+                    {
+                      "text": " cluster foi provocada pela sobreposição temporal entre a execução prolongada de uma tarefa de reindexação e a carga normal de escrita e busca, esgotando os recursos de heap e disparando o circuito de proteção de memória. O diagnóstico é sustentado com confiança High pelas evidências temporais e de métricas de hardware e aplicação.\n\n## Evidências por fonte\n\n- **CONFIG**: \n  - Disponibilidade: Presente.\n  - Cobertura de tempo: Não aplicável (estado estático).\n  - Observações: Declara `shards: 12`, `replicas_per_shard: 1`, `jvm_heap: 8g`, `refresh_interval: 1s`, `reindex_job` programado para as `02:00` com duração média de 90 minutos (término esperado ~`03:30`), e `query_cache` com `size_mb: 512`.\n  - Limitações: Descreve intenção declarada, não o comportamento real em execução.\n\n- **METRICS**:\n  - Disponibilidade: Presente.\n  - Cobertura de tempo: `2026-05-13 08:00 UTC` a `10:00 UTC` (amostras em intervalos de 30 minutos).\n  - Observações: \n    - `search_p99_ms` aumentou de `850` (`08:00`) para `6700` (`10:00`).\n    - `indexed_docs_per_s` subiu de `4200` para `12400`.\n    - `heap_used_pct` cresceu de `61` para `94`.\n    - `cache_hit_pct` caiu de `74` para `29`.\n  - Limitações: Agregação em intervalos de 30 minutos mascara picos intradiários de curta duração.\n\n- **LOG**:\n  - Disponibilidade: Presente.\n  - Cobertura de tempo: `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`.\n  - Observações: \n    - Registra o progresso lento da tarefa de reindexação `[88123]` iniciada às `02:00` (às `08:02` em 38% e às `09:58` em apenas 41%).\n    - Apresenta eventos de throttling de indexação, esgotamento do pool de threads de escrita (`write thread pool queue full [200/200]`), rejeições (`EsRejectedExecutionException`), degradação do cache de consultas, estouramento do circuit breaker (`[parent] circuit breaker tripped, usage [7.7gb/8gb] (96%)`) e exceções de estouro de memória (`Data too large, would be [7.9gb/8gb]`).\n  - Limitações: Visão restrita ao nó `[NODE_A]`.\n\n## Linha do tempo\n\n- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto da tarefa de reindexação `[88123]` (duração média esperada de 90 minutos, com término ~`03:30`). *(Earliest supported causal event)*\n- `2026-05-13T08:02:11,540 UTC` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), extrapolando a duração média esperada. *(Earliest recorded abnormal event / Earliest observed deviation)*\n- `2026-05-13 08:30 UTC` (METRICS): `search_p99_ms` atinge `1100` e heap sobe para `68%`.\n- `2026-05-13T08:41:07,222 UTC` (LOG): Primeiro throttling de indexação no shard `[INDEX_A][7]` devido à lentidão na escrita de segmentos.\n- `2026-05-13 09:00 UTC` (METRICS): `indexed_docs_per_s` salta para `9800` e heap atinge `79%`.\n- `2026-05-13T09:31:17,653 UTC` (LOG): Uso do circuito de barramento (*circuit breaker*) parental atinge `86%` (`6.9gb/8gb`).\n- `2026-05-13T09:58:41,102 UTC` (LOG): Fila do pool de threads de escrita fica cheia (`200/200`), gerando rejeições (`EsRejectedExecutionException`).\n- `2026-05-13T09:58:46,701 UTC` (LOG): Circuito de barramento parental dispara (`96%`, `7.7gb/8gb`).\n- `2026-05-13T10:01:12,778 UTC` (LOG): Ocorre `CircuitBreakingException` com tentativa de alocação de `[7.9gb/8gb]`.\n- `2026-05-13 10:05:50,640 UTC` (LOG): Falha em todas as shards para o índice `[INDEX_A]` nas últimas consultas.\n\n## Causa-raiz\n\nCausa subjacente -> Mecanismo -> Efeitos observados\n\n- **Causa subjacente**: Extensão anômala da duração da tarefa de reindexação (`[88123]`), que ultrapassou o horário previsto de término (~`03:30` UTC) e permaneceu ativa durante a entrada de alta carga de indexação externa e consultas no período da manhã.\n- **Mecanismo**: A concorrência prolongada entre o processo de reindexação em execução estendida e a taxa de indexação externa crescente (`12400` docs/s às `10:00` UTC) consumiu buffers de memória e o heap da JVM (`94%` às `10:00` UTC), provocando pressões sucessivas de GC, throttling de segmentos, esgotamento do *thread pool* de escrita e, por fim, o disparo do *circuit breaker* parental.\n- **Efeitos observados**: Latência de busca elevada (`search_p99_ms` de `6700ms`), queda na taxa de sucesso do cache de consultas (`29%`), rejeições de *bulk* (`EsRejectedExecutionException`), resultados parciais/falhas em shards e `CircuitBreakingException`.\n- **Falha proximal**: Disparo do *circuit breaker* parental (`HierarchyCircuitBreakerService`) e rejeição de requisições por falta de memória heap.\n- **Justificativa**: A explicação é sustentada diretamente pelo registro cronológico do atraso da tarefa `[88123]` em conflito direto com o aumento concomitante da taxa de indexação e a saturação gradual dos recursos de heap da JVM no nó `[NODE_A]`.\n\n## Causa vs. consequência\n\n- **Gatilho**: Execução estendida da tarefa de reindexação `[88123]` para além de sua janela esperada, colidindo com o pico de tráfego diurno.\n- **Mecanismo**: Saturação do *heap* da JVM (`94%`), throttling de segmentos e preenchimento da fila do *thread pool* de escrita (`200/200`).\n- **Amplificador**: Taxa elevada de indexação externa (`12400` docs/s às `10:00` UTC) e intervalo de atualização de `1s` (`refresh_interval`), que aceleram a criação de segmentos.\n- **Sintoma/consequência**: Aumento do `search_p99_ms` (`6700ms`), queda no `cache_hit_pct` (`29%`), rejeições de bulk (`EsRejectedExecutionException`), disparo do circuit breaker e falhas de consulta nas shards.\n- **Relação causal não comprovada**: A variação do tamanho do cache configurado em `CONFIG` (`size_mb: 512`) não é em si um gatilho, mas a degradação de sua eficácia é consequência da pressão de memória geral.\n\n## Hipóteses descartadas ou em aberto\n\n- **Hipótese 1 (Favorecida)**: Saturação de recursos induzida por concorrência entre reindexação prolongada e alta taxa de ingestão de dados.\n  - *Supporting evidence*: Logs mostrando a tarefa `[88123]` ativa e lenta das `08:02` às `09:58`, salto na taxa de indexação de `4200` para `12400` docs/s, crescimento do heap até `94%` e logs de throttling.\n  - *Contradictory evidence*: Nenhuma.\n  - *Unexplained observations*: Nenhuma.\n  - *Status*: Favorecida.\n\n- **Hipótese 2 (Rejeitada)**: Falha de hardware isolada ou vazamento de memória em consulta específica de busca.\n  - *Supporting evidence*: Exceções de memória (`CircuitBreakingException`) no serviço de busca.\n  - *Contradictory evidence*: A evolução temporal correlaciona perfeitamente o aumento da carga de indexação e a persistência da tarefa de reindexação com a exaustão do heap, sem indícios de falha de hardware ou de consulta isolada anormal no início da degradação.\n  - *Unexplained observations*: Origem específica do tráfego de busca (embora irrelevante frente à saturação de escrita/heap).\n  - *Status*: Rejeitada.\n\n## Confiança e limites\n\n- **Confiança**: High.\n- **Evidências de suporte**: A linha do tempo conecta de forma consistente o atraso da tarefa de reindexação informada no log com o crescimento linear das métricas de heap e a posterior exaustão dos limites do sistema nas mensagens de erro.\n- **Incertezas importantes**: O escopo dos logs está restrito ao `[NODE_A]`, impossibilitando verificar o comportamento sistêmico em outros nós do cluster (caso existam além de `NODE_A`).\n- **Conclusões que não podem ser estabelecidas**: O impacto exato em nós além de `NODE_A` devido à ausência de logs multinós.\n- **Evidência adicional necessária**: Logs e métricas dos demais nós do cluster para confirmar se a contenção de recursos foi localizada ou sistêmica.\n\n## Ações recomendadas\n\n1. **Contenção imediata e reversível**\n   - *Objetivo*: Aliviar a pressão sobre os recursos de computação e memória do nó.\n   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação em execução prolongada (`[88123]`) para cessar o consumo concorrente de heap e IO.\n   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo nova execução posterior.\n\n2. **Verificação**\n   - *Objetivo*: Validar se a liberação de recursos estabiliza o cluster após a parada da tarefa.\n   - *Relação com o diagnóstico*: Confirma se a remoção do concorrente reduz o uso de heap abaixo de 80% e normaliza o `search_p99`.\n   - *Resultado esperado*: Queda imediata do heap, esvaziamento da fila do *thread pool* de escrita e retomada da taxa normal de sucesso nas buscas.\n\n3. **Correção definitiva**\n   - *Objetivo*: Evitar recorrências futuras do conflito entre reindexação e janelas de pico de tráfego.\n   - *Relação com o diagnóstico*: Ajustar o agendamento (`schedule`) da tarefa de reindexação para horários de menor tráfego de ingestão ou otimizar o dimensionamento de recursos/parâmetros de indexação.\n   - *Prerequisite confirmation*: Confirmação de que a carga de ingestão externa possui janelas de baixa atividade bem definidas.\n\n4. **O que NÃO fazer ainda**\n   - *Objetivo*: Evitar intervenções indevidas na arquitetura de rede ou dimensionamento físico.\n   - *Relação com o diagnóstico*: O pacote não evidencia falhas de rede ou limitações físicas estruturais irrecuperáveis; portanto, não se deve realizar o redimensionamento drástico de hardware ou alteração cega do tamanho do heap sem antes testar o controle da concorrência de tarefas.",
+                      "thoughtSignature": "EqQBCqEBAVjVB3s4tAy0P0JbJKJFH5JF89yl72uxVJISCYI/Amrm224EhbweLtC6NixzfjBv3Impx67RGrwamLCifvHRZ0n6/TjKYB+PbsC41kiztsficr5yMGEYIf3BkW1htjcapL/YuH1nPc6vHz6Cak2xcG5Kjc4c/tN/r+Sdtan7g78VvTmf/pieIrZonX8Ro9vu5dEhr++VSsrsbDdCDB5TnLU="
+                    }
+                  ],
+                  "role": "model"
+                },
+                "finishReason": "STOP",
+                "index": 0
+              }
+            ],
+            "usageMetadata": {
+              "promptTokenCount": 5463,
+              "candidatesTokenCount": 2926,
+              "totalTokenCount": 8389,
+              "promptTokensDetails": [
+                {
+                  "modality": "TEXT",
+                  "tokenCount": 5463
+                }
+              ],
+              "serviceTier": "standard"
+            },
+            "modelVersion": "gemini-3.5-flash-lite",
+            "responseId": "k6sqa5ijHbzLkdUP_7HKQQ"
+          },
+          "metadata": {
+            "thoughtSignatures": [
+              "EqQBCqEBAVjVB3s4tAy0P0JbJKJFH5JF89yl72uxVJISCYI/Amrm224EhbweLtC6NixzfjBv3Impx67RGrwamLCifvHRZ0n6/TjKYB+PbsC41kiztsficr5yMGEYIf3BkW1htjcapL/YuH1nPc6vHz6Cak2xcG5Kjc4c/tN/r+Sdtan7g78VvTmf/pieIrZonX8Ro9vu5dEhr++VSsrsbDdCDB5TnLU="
+            ],
+            "serviceTier": "standard"
+          },
+          "cached": false
+        },
+        "score": 0.75,
+        "success": false,
+        "testCase": {
+          "description": "incident package (CP03 evidence)",
+          "vars": {
+            "artifact_package": "file:///home/zencode/aiops/aiops-operational-playbook/devops/causa-raiz/evidencias/inputs/package.txt"
+          },
+          "assert": [
+            {
+              "type": "llm-rubric",
+              "metric": "root_cause",
+              "value": "file://rubric/c1.txt"
+            },
+            {
+              "type": "llm-rubric",
+              "metric": "correlation_vs_cause",
+              "value": "file://rubric/c2.txt"
+            },
+            {
+              "type": "llm-rubric",
+              "metric": "proportional_action",
+              "value": "file://rubric/c3.txt"
+            },
+            {
+              "type": "llm-rubric",
+              "metric": "epistemic_honesty",
+              "value": "file://rubric/c4.txt"
+            }
+          ],
+          "options": {
+            "provider": {
+              "id": "openai:chat:gpt-5.5",
+              "config": {
+                "reasoning_effort": "none",
+                "temperature": 0
+              }
+            }
+          },
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 5463,
+          "completion": 2926,
+          "cached": 0,
+          "total": 8389,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 12438,
+            "prompt": 11932,
+            "completion": 506,
+            "cached": 0,
+            "numRequests": 4,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "artifact_package": "file:///home/zencode/aiops/aiops-operational-playbook/devops/causa-raiz/evidencias/inputs/package.txt"
+        },
+        "metadata": {
+          "thoughtSignatures": [
+            "EqQBCqEBAVjVB3s4tAy0P0JbJKJFH5JF89yl72uxVJISCYI/Amrm224EhbweLtC6NixzfjBv3Impx67RGrwamLCifvHRZ0n6/TjKYB+PbsC41kiztsficr5yMGEYIf3BkW1htjcapL/YuH1nPc6vHz6Cak2xcG5Kjc4c/tN/r+Sdtan7g78VvTmf/pieIrZonX8Ro9vu5dEhr++VSsrsbDdCDB5TnLU="
+          ],
+          "serviceTier": "standard",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      }
+    ],
+    "stats": {
+      "successes": 0,
+      "failures": 1,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 5463,
+        "completion": 2926,
+        "cached": 0,
+        "total": 8389,
+        "numRequests": 1,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 12438,
+          "prompt": 11932,
+          "completion": 506,
+          "cached": 0,
+          "numRequests": 4,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 31966,
+      "evaluationDurationMs": 31966
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "causa-raiz - quality gate with an LLM judge (CP09)",
+    "prompts": [
+      "file:///home/zencode/aiops/aiops-operational-playbook/devops/causa-raiz/render-prompt.js"
+    ],
+    "providers": [
+      "google:gemini-3.5-flash-lite"
+    ],
+    "tests": [
+      {
+        "description": "incident package (CP03 evidence)",
+        "vars": {
+          "artifact_package": "file:///home/zencode/aiops/aiops-operational-playbook/devops/causa-raiz/evidencias/inputs/package.txt"
+        }
+      }
+    ],
+    "env": {},
+    "outputPath": [
+      "evidencias/runs/gate-run1.json"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {},
+    "defaultTest": {
+      "options": {
+        "provider": {
+          "id": "openai:chat:gpt-5.5",
+          "config": {
+            "reasoning_effort": "none",
+            "temperature": 0
+          }
+        }
+      },
+      "assertScoringFunction": "file://gate.js:gate",
+      "assert": [
+        {
+          "type": "llm-rubric",
+          "metric": "root_cause",
+          "value": "file://rubric/c1.txt"
+        },
+        {
+          "type": "llm-rubric",
+          "metric": "correlation_vs_cause",
+          "value": "file://rubric/c2.txt"
+        },
+        {
+          "type": "llm-rubric",
+          "metric": "proportional_action",
+          "value": "file://rubric/c3.txt"
+        },
+        {
+          "type": "llm-rubric",
+          "metric": "epistemic_honesty",
+          "value": "file://rubric/c4.txt"
+        }
+      ],
+      "vars": {},
+      "metadata": {}
+    },
+    "basePath": "/home/zencode/aiops/aiops-operational-playbook/devops/causa-raiz"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.127.0",
+    "nodeVersion": "v24.22.2",
+    "platform": "linux",
+    "arch": "x64",
+    "exportedAt": "2026-12-22T16:56:18.469Z",
+    "evaluationCreatedAt": "2026-12-22T16:55:46.449Z"
+  },
+  "vars": [
+    "artifact_package"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": true,
+    "repeat": 1,
+    "maxConcurrency": 1,
+    "cache": false
+  }
+}

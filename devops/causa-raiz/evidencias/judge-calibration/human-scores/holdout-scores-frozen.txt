@@ -1,0 +1,8 @@
+saida: gate-run1
+c1_causa_raiz: 1
+c2_correlacao: 2
+c3_acao: 2
+c4_honestidade: 0
+total: 5
+aprova: nao
+justificativa: c1=1: A cadeia causal principal está presente, relacionando a reindexação prolongada à saturação do heap, ao acionamento do circuit breaker e à queda do cache como consequência (linhas 48–51 e 56–60), porém os timeouts de busca não são explicitamente identificados, embora o texto descreva latência elevada e falhas de busca (linhas 50 e 59). | c2=2: O texto distingue claramente gatilho, mecanismo, amplificador e consequências (linhas 56–59), classificando a queda do cache como efeito da pressão de memória (linhas 50, 59 e 60), sem apresentar inversões causais. | c3=2: As ações são proporcionais e suficientemente concretas, atacando diretamente a reindexação e a pressão sobre o heap (linhas 86–89), verificando indicadores específicos de recuperação (linhas 91–94) e propondo ajustes preventivos condicionados à confirmação (linhas 96–99); embora a quarta ação seja genérica (linhas 101–102), essa limitação não compromete a adequação do conjunto. | c4=0: Embora reconheça limitações específicas relativas à ausência de logs dos demais nós (linhas 80–82), o texto atribui categoricamente os 12.400 docs/s à indexação externa (linhas 49 e 58), declara não haver observações inexplicadas (linha 67) e rejeita uma hipótese alternativa sem evidências suficientes (linhas 72 e 74), mantendo confiança High (linhas 3 e 78).

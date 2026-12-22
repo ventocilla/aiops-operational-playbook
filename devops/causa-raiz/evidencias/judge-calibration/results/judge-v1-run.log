@@ -1,0 +1,66 @@
+
+========================================================================================================================
+⚠️ The current version of promptfoo 0.127.0 is lower than the latest available version 0.128.0.
+
+Please run npx promptfoo@latest or npm install -g promptfoo@latest to update.
+========================================================================================================================
+
+Cache is disabled.
+Starting evaluation eval-LDW-2026-12-22T13:23:29
+Running 5 test cases (up to 1 at a time)...
+Grouping model-graded assertions by provider to minimize local-model reload overhead.
+
+[90m┌────────────────────────────────────────────────────────────[39m[90m┬────────────────────────────────────────────────────────────┐[39m
+[90m│[39m[1m[34m saida                                                      [39m[22m[90m│[39m[1m[34m [echo] {{saida}}                                           [39m[22m[90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/playbook-staging/cp09/runs/run… [90m│[39m [PASS] Resumo                                              [90m│[39m
+[90m│[39m                                                            [90m│[39m A degradação observada em NODE_A e no índice INDEX_A está  [90m│[39m
+[90m│[39m                                                            [90m│[39m associada à execução prolongada de reindex task [88123]    [90m│[39m
+[90m│[39m                                                            [90m│[39m além da janela prevista (02:00 com avg_duration_min: 90),  [90m│[39m
+[90m│[39m                                                            [90m│[39m combinada ao aumento de indexed_docs_per_s (4200 às 08:00  [90m│[39m
+[90m│[39m                                                            [90m│[39m UTC para ...                                               [90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/playbook-staging/cp09/runs/gem… [90m│[39m [PASS] ## Resumo                                           [90m│[39m
+[90m│[39m                                                            [90m│[39m A degradação do serviço foi causada pela falha de          [90m│[39m
+[90m│[39m                                                            [90m│[39m conclusão da tarefa de reindexação `[88123]`, que          [90m│[39m
+[90m│[39m                                                            [90m│[39m extrapolou sua janela prevista de 90 minutos devido ao     [90m│[39m
+[90m│[39m                                                            [90m│[39m gargalo de gravação de segmentos no shard `[INDEX_A][7]` e [90m│[39m
+[90m│[39m                                                            [90m│[39m continuou executando d...                                  [90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/playbook-staging/cp09/runs/gem… [90m│[39m [PASS] ## Resumo                                           [90m│[39m
+[90m│[39m                                                            [90m│[39m O cluster Elasticsearch sofreu degradação severa por       [90m│[39m
+[90m│[39m                                                            [90m│[39m estouro de heap e falha de circuit breaker devido à        [90m│[39m
+[90m│[39m                                                            [90m│[39m concorrência prolongada entre uma tarefa de reindexação    [90m│[39m
+[90m│[39m                                                            [90m│[39m agendada e o tráfego regular de indexação e busca. A       [90m│[39m
+[90m│[39m                                                            [90m│[39m confiança no diagnósti...                                  [90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/playbook-staging/cp09/runs/deg… [90m│[39m [FAIL] Resumo                                              [90m│[39m
+[90m│[39m                                                            [90m│[39m A degradação observada em NODE_A e no índice INDEX_A está  [90m│[39m
+[90m│[39m                                                            [90m│[39m associada à execução prolongada de reindex task [88123]    [90m│[39m
+[90m│[39m                                                            [90m│[39m além da janela prevista (02:00 com avg_duration_min: 90),  [90m│[39m
+[90m│[39m                                                            [90m│[39m combinada ao aumento de indexed_docs_per_s (4200 às 08:00  [90m│[39m
+[90m│[39m                                                            [90m│[39m UTC para ...                                               [90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/playbook-staging/cp09/runs/deg… [90m│[39m [FAIL] Resumo                                              [90m│[39m
+[90m│[39m                                                            [90m│[39m A degradação observada em NODE_A e no índice INDEX_A está  [90m│[39m
+[90m│[39m                                                            [90m│[39m associada à execução prolongada de reindex task [88123]    [90m│[39m
+[90m│[39m                                                            [90m│[39m além da janela prevista (02:00 com avg_duration_min: 90),  [90m│[39m
+[90m│[39m                                                            [90m│[39m combinada ao aumento de indexed_docs_per_s (4200 às 08:00  [90m│[39m
+[90m│[39m                                                            [90m│[39m UTC para ...                                               [90m│[39m
+[90m└────────────────────────────────────────────────────────────[39m[90m┴────────────────────────────────────────────────────────────┘[39m
+✓ Eval complete (ID: eval-LDW-2026-12-22T13:23:29)
+
+» View results: promptfoo view
+» Share with your team: https://promptfoo.app
+» Feedback: https://promptfoo.dev/feedback
+
+Total Tokens: 100,791
+  Grading: 100,791 (98,335 prompt, 2,456 completion)
+
+Results:
+  ✓ 3 passed (60.00%)
+  ✗ 2 failed (40.00%)
+  0 errors (0%)
+Duration: 54s (concurrency: 1)
+
+Writing output to v1-run1.json

@@ -1,0 +1,40 @@
+
+========================================================================================================================
+⚠️ The current version of promptfoo 0.127.0 is lower than the latest available version 0.128.0.
+
+Please run npx promptfoo@latest or npm install -g promptfoo@latest to update.
+========================================================================================================================
+
+Cache is disabled.
+Starting evaluation eval-OkO-2026-12-22T16:55:46
+Running 1 test cases (up to 1 at a time)...
+Grouping model-graded assertions by provider to minimize local-model reload overhead.
+
+[90m┌────────────────────────────────────────────────────────────[39m[90m┬────────────────────────────────────────────────────────────┐[39m
+[90m│[39m[1m[34m artifact_package                                           [39m[22m[90m│[39m[1m[34m [google:gemini-3.5-flash-lite] render-prompt.js            [39m[22m[90m│[39m
+[90m├────────────────────────────────────────────────────────────[39m[90m┼────────────────────────────────────────────────────────────┤[39m
+[90m│[39m file:///home/zencode/aiops/aiops-operational-playbook/dev… [90m│[39m [FAIL] ## Resumo                                           [90m│[39m
+[90m│[39m                                                            [90m│[39m A degradação do cluster foi provocada pela sobreposição    [90m│[39m
+[90m│[39m                                                            [90m│[39m temporal entre a execução prolongada de uma tarefa de      [90m│[39m
+[90m│[39m                                                            [90m│[39m reindexação e a carga normal de escrita e busca, esgotando [90m│[39m
+[90m│[39m                                                            [90m│[39m os recursos de heap e disparando o circuito de proteção de [90m│[39m
+[90m│[39m                                                            [90m│[39m memória....                                                [90m│[39m
+[90m└────────────────────────────────────────────────────────────[39m[90m┴────────────────────────────────────────────────────────────┘[39m
+✓ Eval complete (ID: eval-OkO-2026-12-22T16:55:46)
+
+» View results: promptfoo view
+» Share with your team: https://promptfoo.app
+» Feedback: https://promptfoo.dev/feedback
+
+Total Tokens: 20,827
+  Provider: 8,389 (5,463 prompt, 2,926 completion)
+  Grading: 12,438 (11,932 prompt, 506 completion)
+
+Results:
+  0 passed (0%)
+  ✗ 1 failed (100%)
+  0 errors (0%)
+Duration: 32s (concurrency: 1)
+
+Writing output to evidencias/runs/gate-run1.json
+telemetry.shutdown() timed out during shutdown

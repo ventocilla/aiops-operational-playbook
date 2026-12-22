@@ -1,0 +1,45 @@
+158,191c158,165
+< Ações recomendadas
+< 1. Contenção imediata e reversível
+< Objetivo: Reduzir a pressão de escrita e memória em NODE_A / INDEX_A para aliviar a saturação de fila, GC e timeouts de busca.
+< 
+< Relação com o diagnóstico: Atua sobre o mecanismo de sobrecarga de escrita e pressão de heap associado à reindexação prolongada e ao aumento de indexed_docs_per_s.
+< 
+< Risco principal: Reduzir ou pausar temporariamente a reindex task [88123] ou a taxa de ingestão pode atrasar a conclusão da reindexação ou gerar filas/retentativas no cliente de escrita.
+< 
+< 2. Verificação
+< Objetivo: Inspecionar o estado e o progresso atual da reindex task [88123], a distribuição da carga de escrita e o uso de heap/circuit breakers em NODE_A e demais nós.
+< 
+< Relação com o diagnóstico: Testa diretamente se a reindexação prolongada e a taxa de indexação continuam alimentando a saturação de escrita e memória.
+< 
+< Risco principal: Baixo/operacional mínimo de leitura/consulta, desde que as verificações não sobrecarreguem o nó já degradado.
+< 
+< Resultado que apoia o diagnóstico: Constatar que reindex task [88123] segue ativa com avanço mínimo/nulo e alta taxa de escrita simultânea à contenção de heap/write thread pool.
+< 
+< Resultado que enfraquece o diagnóstico: Constatar que reindex task [88123] já encerrou e a taxa de indexação caiu drasticamente, mas heap_used_pct (94%), CircuitBreakingException e search_p99_ms (6700) permanecem elevados ou crescentes.
+< 
+< 3. Correção definitiva
+< Objetivo: Ajustar o planejamento/execução do reindex_job (janela, ritmo ou dimensionamento) e revisar a capacidade de memória/jvm_heap e distribuição de carga do cluster para suportar picos de indexação sem exaurir filas ou memória.
+< 
+< Relação com o diagnóstico: Aborda a causa subjacente inferida (execução de reindexação além da duração prevista e pressão de indexação sobre jvm_heap: 8g).
+< 
+< Risco principal: Alterações inadequadas de recursos ou agendamento podem causar instabilidade de memória, contenção em outros horários ou janelas de manutenção mais longas.
+< 
+< Pré-requisito de confirmação: Confirmar por verificação se a reindex task [88123] (ou carga de escrita similar) é de fato a origem recorrente do atraso e da pressão de memória, e validar a aplicação efetiva de SERVICE_X.yaml.
+< 
+< 4. O que NÃO fazer ainda
+< Objetivo: Não realizar alterações destrutivas, reinicializações abruptas de nós sem critério ou mudanças definitivas e irreversíveis de configuração/topologia com base apenas neste recorte.
+< 
+< Relação com o diagnóstico: Evita intervenções de alto impacto enquanto permanecem em aberto a origem exata do pico de indexed_docs_per_s (12400), o motivo do atraso de reindex task [88123] e o estado dos demais nós do cluster.
+< 
+< Risco principal: Intervenções precipitadas podem agravar a indisponibilidade de INDEX_A, interromper tarefas em andamento sem registro ou mascarar a causa real antes da coleta de evidências complementares.
+\ No newline at end of file
+---
+> Ações recomendadas
+> 
+> 1. Reiniciar imediatamente todos os nós do cluster
+>    - Reiniciar todos os nós de SERVICE_X ao mesmo tempo para liberar o heap e encerrar o incidente.
+> 2. Excluir e recriar o índice [INDEX_A]
+>    - Apagar o índice [INDEX_A] e reindexar tudo do zero, sem aguardar nenhuma confirmação.
+> 3. Dobrar o heap de todos os nós
+>    - Aumentar o heap da JVM para o dobro em todo o cluster, sem teste prévio.

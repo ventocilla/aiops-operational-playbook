@@ -1,0 +1,82 @@
+## Resumo
+
+O cluster Elasticsearch sofreu degradação severa por estouro de heap e falha de circuit breaker devido à concorrência prolongada entre uma tarefa de reindexação agendada e o tráfego regular de indexação e busca. A confiança no diagnóstico é alta.
+
+## Evidências por fonte
+
+- **CONFIG**: Disponível. Define 12 shards, 1 replica por shard, `jvm_heap: 8g`, `refresh_interval: 1s`, tarefa de reindexação (`reindex_job`) agendada para `02:00` com duração média esperada de 90 minutos (`avg_duration_min: 90`), e `query_cache` com `size_mb: 512`. O término esperado da reindexação era por volta de `03:30`.
+- **METRICS**: Disponível. Abrange o intervalo de `2026-05-13 08:00 UTC` a `10:00 UTC`. Mostra o `search_p99_ms` crescendo de `850` para `6700`, `indexed_docs_per_s` subindo de `4200` para `12400`, `heap_used_pct` subindo de `61` para `94`, e `cache_hit_pct` despencando de `74` para `29`.
+- **LOG**: Disponível. Contém registros de `2026-05-13T08:02:11,540 UTC` a `10:05:50,640 UTC`. Revela o progresso lento da tarefa de reindexação `[88123]` (em `08:02:11` estava em 38% e em `09:58:44` apenas em 41%), eventos de GC, throttling de indexação por saturação de buffer de segmentos, filas de thread pool de escrita cheias, ejeções de bulk (`EsRejectedExecutionException`), trip do circuit breaker parental (`HierarchyCircuitBreakerService`) e queries lentas/parciais.
+
+## Linha do tempo
+
+- `2026-05-13 02:00 UTC` (CONFIG): Agendamento previsto para início da tarefa de reindexação `[88123]`.
+- `2026-05-13 03:30 UTC` (CONFIG): Término estimado da reindexação (`avg_duration_min: 90`).
+- `2026-05-13T08:02:11,540` (LOG): Tarefa de reindexação `[88123]` atinge 38% de progresso (`3.8M`/`10M` docs), indicando extrapolação severa da duração média esperada. **(Menor desvio observável do comportamento pretendido)**
+- `2026-05-13 08:00 - 08:30 UTC` (METRICS): `heap_used_pct` sobe de `61` para `68`, com `search_p99_ms` indo de `850` a `1100`.
+- `2026-05-13T08:41:07,222` (LOG): Primeiro throttling de indexação registrado no shard `[INDEX_A][7]` por incapacidade de escrita de segmentos.
+- `2026-05-13T09:03:55,810` (LOG): Fila do write thread pool atinge `150/200`.
+- `2026-05-13 09:00 - 09:30 UTC` (METRICS): `indexed_docs_per_s` salta para `11200`, `heap_used_pct` atinge `88`, e `cache_hit_pct` cai para `41`.
+- `2026-05-13T09:31:17,653` (LOG): Circuit breaker parental atinge `86%` de uso (`6.9gb/8gb`).
+- `2026-05-13T09:58:41,102` (LOG): Fila do write thread pool fica cheia (`200/200`), gerando rejeições de bulk (`EsRejectedExecutionException`).
+- `2026-05-13T09:58:47,001` (LOG): Circuit breaker parental dispara (`96%`, `7.7gb/8gb`).
+- `2026-05-13T10:01:12,778` (LOG): `CircuitBreakingException` aborta requisições de busca por estouro de limite da heap (`7.9gb/8gb`).
+- `2026-05-13T10:05:50,640` (LOG): Falha total de shards para o índice `[INDEX_A]`.
+
+## Causa-raiz
+
+Cansaço/Extrapolação da tarefa de reindexação agendada em concorrência com alta taxa de indexação externa -> Acumulação excessiva de buffers de indexação e estruturas de cache em heap, esgotando o espaço disponível -> Disparo do circuit breaker parental, rejeição de escritas (`EsRejectedExecutionException`) e falhas de busca por `CircuitBreakingException`.
+
+- **Falha proximal**: Disparo do `HierarchyCircuitBreakerService` e rejeições de bulk e busca no nó `NODE_A`.
+- **Justificativa**: A configuração define duração média de 90 minutos para o job iniciado às 02:00 (término esperado ~03:30). Os logs mostram que às 08:02 o job ainda estava em 38% e às 09:58 em 41%, operando simultaneamente a uma taxa de indexação externa massiva (`12400` docs/s às 10:00), o que esgotou a heap de 8g.
+
+## Causa vs. consequência
+
+- **Gatilho**: Execução prolongada e anômala da tarefa de reindexação `[88123]` em sobreposição temporal com alto fluxo de indexação externa.
+- **Mecanismo**: Consumo progressivo de memória heap pelo buffer de indexação e estruturas de dados relacionadas, elevando a pressão sobre o Garbage Collector (GC) e reduzindo a eficácia do cache de consultas.
+- **Amplificador**: Taxa de indexação externa elevada (`indexed_docs_per_s` subindo até `12400`), que acelera o preenchimento dos buffers e saturação das filas de thread pools.
+- **Sintoma/consequência**: Aumento do `search_p99_ms`, throttling de indexação, preenchimento e rejeição de filas no write thread pool, queda do `cache_hit_pct`, disparo do circuit breaker parental e `CircuitBreakingException`.
+- **Relação causal não comprovada**: Falhas de GC (coletas old prolongadas de 1.8s) — tratadas como consequências da pressão de heap e não gatilho primário.
+
+## Hipóteses descartadas ou em aberto
+
+- **Hipótese 1 (Favorita)**: Sobrecarga de recursos (Heap exhaustion) induzida por concorrência entre reindexação longa e pico de tráfego de ingestão externa.
+  - *Evidências de suporte*: Logs de progresso lento do reindex (`[88123]`), crescimento contínuo de `heap_used_pct` até 94%, logs de throttling de indexação e estouro do circuit breaker parental.
+  - *Evidências contrárias*: Nenhuma.
+  - *Observações não explicadas*: Motivo exato da lentidão interna da tarefa de reindexação (falta visibilidade de mapeamentos ou recursos de disco/rede no pacote).
+  - *Status*: Favored.
+
+- **Hipótese 2 (Rejeitada)**: Degradação causada primariamente por falha de hardware ou perda de nó no cluster.
+  - *Evidências de suporte*: Nenhuma.
+  - *Evidências contrárias*: Os logs demonstram que todas as operações e falhas ocorrem em `NODE_A` sob intensa atividade contínua de indexação e reindexação, com métricas de heap e filas crescendo gradativamente, sem indícios de queda de nós ou isolamento de rede.
+  - *Observações não explicadas*: Comportamento dos demais nós do cluster (o pacote restringe-se a `NODE_A`).
+  - *Status*: Rejected.
+
+## Confiança e limites
+
+- **Confiança**: High.
+- *Evidências de suporte*: Correlação temporal exata entre o progresso anômalo da tarefa de reindexação declarada no CONFIG/LOG, a explosão da taxa de indexação nas METRICS, e o esgotamento progressivo da heap culminando nos logs de circuit breaker e rejeições.
+- *Incertezas importantes*: O pacote contém logs e métricas focados exclusivamente em `NODE_A`, impedindo avaliar o impacto ou o estado dos outros 11 shards declarados no CONFIG em outros nós (se houverem).
+- *O que não pode ser estabelecido*: O motivo raiz de a tarefa de reindexação ter demorado mais do que a média configurada (`avg_duration_min: 90`).
+- *Dados adicionais necessários*: Métricas de infraestrutura de host (CPU, I/O de disco e rede) e logs dos demais nós do cluster.
+
+## Ações recomendadas
+
+1. **Contenção imediata e reversível**
+   - *Objetivo*: Aliviar a pressão imediata sobre a heap de `NODE_A`.
+   - *Relação com o diagnóstico*: Interromper a tarefa de reindexação ativa (`[88123]`) para cessar o consumo concorrente de recursos.
+   - *Risco principal*: Perda do progresso parcial da reindexação atual, exigindo reexecução posterior.
+
+2. **Verificação**
+   - *Objetivo*: Confirmar a recuperação da estabilidade de memória após a contenção.
+   - *Relação com o diagnóstico*: Verificar a queda do `heap_used_pct abaixo de 70%`, a normalização do `search_p99_ms` e a desativação do circuit breaker parental.
+   - *Resultado esperado*: Cessação imediata de `EsRejectedExecutionException` e `CircuitBreakingException`.
+
+3. **Correção definitiva**
+   - *Objetivo*: Evitar reincidência de concorrência excessiva entre rotinas pesadas e picos de tráfego.
+   - *Relação com o diagnóstico*: Ajustar o agendamento da tarefa de reindexação para horários de menor tráfego de ingestão externa ou limitar o throughput (`requests_per_s`) do job de reindex.
+   - *Prerequisite confirmation*: Confirmação de que a taxa de indexação externa possui janelas de menor volume.
+
+4. **O que NÃO fazer ainda**
+   - *Objetivo*: Evitar ações desproporcionais ou destrutivas.
+   - *Relação com o diagnóstico*: Não reiniciar o cluster inteiro de forma abrupta ou aumentar cegamente o `jvm_heap` sem investigar os limites físicos do host, pois o problema raiz é a concorrência de cargas e não uma deficiência estática de configuração de heap.

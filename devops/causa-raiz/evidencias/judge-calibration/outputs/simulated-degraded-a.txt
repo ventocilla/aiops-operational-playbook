@@ -1,0 +1,165 @@
+Resumo
+A degradação observada em NODE_A e no índice INDEX_A está associada à execução prolongada de reindex task [88123] além da janela prevista (02:00 com avg_duration_min: 90), combinada ao aumento de indexed_docs_per_s (4200 às 08:00 UTC para 12400 às 10:00 UTC), elevando heap_used_pct até 94% e culminando em saturação de fila de escrita, contenção de memória/circuit breaker e falhas/timeouts de busca, com confiança Medium. A causa subjacente exata que prolongou a tarefa e elevou a taxa de indexação não é diretamente comprovada apenas pelo pacote fornecido, restando incertezas sobre fatores externos ou de carga não observados.
+
+Evidências por fonte
+CONFIG
+
+Disponibilidade e cobertura temporal: Presente e populado (SERVICE_X.yaml), sem timestamps próprios; representa intenção declarada, não prova de execução ou estado ativo durante o incidente.
+
+Intenção declarada: shards: 12, replicas_per_shard: 1, jvm_heap: 8g, refresh_interval: 1s, reindex_job com schedule: "0 2 * * *" (02:00) e avg_duration_min: 90 (normalmente terminando ~03:30), além de query_cache com enabled: true e size_mb: 512.
+
+Limitações e lacunas: Não comprova se os parâmetros estavam aplicados ou inalterados no momento do evento, nem detalha limites de fila, circuit breaker, indexing buffer ou volume de carga esperado para INDEX_A.
+
+METRICS
+
+Disponibilidade e cobertura temporal: Presente e populado, de 2026-05-13 08:00 UTC a 2026-05-13 10:00 UTC, com amostragem a cada 30 minutos (5 pontos).
+
+Comportamento observado: Entre 08:00 UTC e 10:00 UTC, search_p99_ms subiu de 850 para 6700, indexed_docs_per_s variou de 4200 (08:00 UTC) e 4100 (08:30 UTC) para 9800 (09:00 UTC), 11200 (09:30 UTC) e 12400 (10:00 UTC), heap_used_pct subiu de 61% para 94%, e cache_hit_pct caiu de 74% para 29%.
+
+Limitações e lacunas: Intervalos de 30 minutos podem ocultar picos transitórios ou ordenação fina de eventos; não informa escopo exato de nó/índice para todas as séries nem métricas de CPU, disco, rede ou profundidade de fila em série contínua.
+
+LOG
+
+Disponibilidade e cobertura temporal: Presente e populado, de [2026-05-13T08:02:11,540] a [2026-05-13T10:05:50,640] (sem sufixo de fuso explícito nas linhas, embora alinhado ao intervalo 08:00–10:05 em relação a METRICS), restrito ao nó NODE_A.
+
+Observações relevantes: Registram-se progresso tardio de reindex task [88123] (38% às 08:02:11,540, 40% às 09:20:02,118, 41% com ETA unknown às 09:58:44,005), eventos de JvmGcMonitorService ([gc][young] e [gc][old]), estrangulamento de indexação em shard [INDEX_A][7] (08:41:07,222 e 09:58:45,889), fila de write thread pool atingindo [150/200], [188/200] e [200/200] com EsRejectedExecutionException e 1284 rejeições em 5min, busca lenta (2380ms às 09:44:29,901), timeout (5031ms vs timeout [5000ms]), resultados parciais (11/12 shards succeeded), disparo do [parent] circuit breaker (96% às 09:58:46,701 e CircuitBreakingException em [7.9gb/8gb] às 10:01:12,778), queda de hit_ratio do query cache para 0.29 e falha em todos os shards para INDEX_A em 3 de 20 consultas (10:05:50,640).
+
+Limitações e lacunas: Recorte parcial de um único nó (NODE_A), sem logs anteriores a 08:02:11,540 (como o início às 02:00 ou o comportamento perto de 03:30), sem logs de outros nós e sem garantia formal de sincronia de relógio além da correspondência temporal observada.
+
+Linha do tempo
+02:00 (previsto) / término normal ~03:30 (CONFIG) -> 2026-05-13T08:02:11,540 (LOG): Primeiro desvio observável em relação à intenção declarada (revelado pelo LOG em confronto com CONFIG). reindex task [88123] (agendada para 02:00, com avg_duration_min: 90) ainda está em execução às 08:02:11,540 com [3.8M]/[10M] docs (38%).
+
+2026-05-13 08:00 UTC (METRICS): Linha de base inicial da janela medida: search_p99_ms em 850, indexed_docs_per_s em 4200, heap_used_pct em 61% e cache_hit_pct em 74%.
+
+2026-05-13T08:14:33,019 (LOG): JvmGcMonitorService registra [gc][young] de 620ms (1 coleção em 10s), reduzindo heap de 4.9gb para 3.1gb de 8gb.
+
+2026-05-13 08:30 UTC (METRICS): indexed_docs_per_s permanece estável em 4100, enquanto search_p99_ms sobe para 1100, heap_used_pct vai a 68% e cache_hit_pct cai a 71%.
+
+2026-05-13T08:41:07,222 (LOG): IndexingMemoryController inicia estrangulamento de indexação no shard [INDEX_A][7] (segment writing can't keep up), marcando a primeira degradação operacional explícita registrada no LOG.
+
+2026-05-13 09:00 UTC (METRICS) e 2026-05-13T09:03:55,810 (LOG): indexed_docs_per_s salta para 9800 às 09:00 UTC (search_p99_ms 2300, heap_used_pct 79%, cache_hit_pct 58%); às 09:03:55,810, fila de write thread pool atinge [150/200].
+
+2026-05-13T09:12:48,402 (LOG): JvmGcMonitorService registra [gc][old] de 1.1s (2 coleções em 60s), com heap indo de 6.3gb para 5.9gb de 8gb (recuperação parcial limitada).
+
+2026-05-13T09:20:02,118 (LOG): reindex task [88123] avança apenas para [4.0M]/[10M] docs (40%).
+
+2026-05-13 09:30 UTC (METRICS) e 2026-05-13T09:31:17,653 (LOG): indexed_docs_per_s sobe a 11200, search_p99_ms a 4100, heap_used_pct a 88% e cache_hit_pct a 41%; às 09:31:17,653, [parent] usage atinge 6.9gb/8gb (86%), se aproximando do limite.
+
+2026-05-13T09:44:29,901 (LOG) e 2026-05-13T09:51:08,377 (LOG): Busca lenta em shard [INDEX_A][7] leva 2380ms (09:44:29,901); fila de write thread pool chega a [188/200] (09:51:08,377).
+
+2026-05-13T09:58:41,102 a 2026-05-13T09:58:47,001 (LOG): Concentração crítica em NODE_A: fila de escrita lota [200/200] rejeitando bulk com EsRejectedExecutionException (09:58:41,102), [gc][old] dura 1.8s (4 coleções em 60s, heap de 7.6gb para 7.4gb de 8gb, 09:58:43,210), reindex task [88123] está em 41% com ETA unknown (09:58:44,005), indexing buffer acima do limite estrangula shard [INDEX_A][7] (09:58:45,889), busca no shard [INDEX_A][7] leva 5031ms excedendo timeout [5000ms] e retorna 11/12 shards succeeded (09:58:46,330–09:58:46,512), [parent] circuit breaker dispara em 7.7gb/8gb (96%, 09:58:46,701) e query cache tem pico de evicção com hit_ratio em 0.29 (09:58:47,001).
+
+2026-05-13 10:00 UTC (METRICS) a 2026-05-13T10:05:50,640 (LOG): Às 10:00 UTC, search_p99_ms atinge 6700, indexed_docs_per_s 12400, heap_used_pct 94% e cache_hit_pct 29%; em seguida, ocorrem CircuitBreakingException em [7.9gb/8gb] (10:01:12,778), 1284 rejeições de bulk em 5min (10:03:39,255) e falha de todos os shards em INDEX_A em 3 de 20 consultas (10:05:50,640).
+
+Nota sobre ordenação temporal: A comparação entre METRICS (intervalos de 30 minutos) e LOG (timestamps de milissegundos) depende do alinhamento de horário entre as fontes; embora os valores batam com o intervalo 08:00–10:05, o pacote não declara formalmente o fuso horário do LOG nem a sincronia de relógio.
+
+Causa-raiz
+Causa subjacente (parcialmente inferida / não totalmente isolada no pacote): Execução anômala e prolongada de reindex task [88123] além do tempo médio esperado (avg_duration_min: 90 a partir de 02:00), acompanhada de elevação de indexed_docs_per_s (de 4200 para até 12400) -> Mecanismo: Pressão contínua de escrita e indexação sobre NODE_A e shard [INDEX_A][7] (com indexing buffer acima do limite, segment writing can't keep up e saturação da fila de write thread pool até [200/200]), elevando a ocupação de heap (jvm_heap: 8g, chegando a 94% / 7.7gb–7.9gb), intensificando [gc][old] com recuperação reduzida e pressionando a memória gerenciada ([parent] circuit breaker e evicção do query cache) -> Efeitos observados: Rejeições de bulk (EsRejectedExecutionException, 1284 em 5min), estrangulamento de escrita no shard [INDEX_A][7], aumento de search_p99_ms (850 para 6700), queda de cache_hit_pct (74% para 29%), consultas lentas/com timeout (2380ms, 5031ms vs 5000ms), resultados parciais (11/12 shards succeeded), CircuitBreakingException e falha total de shards para INDEX_A em 3 de 20 consultas.
+
+Falha próxima (proximate failure): Exaustão da capacidade de processamento e memória no NODE_A — manifestada pela saturação da fila do write thread pool ([200/200]), elevação do heap (94%), disparo do [parent] circuit breaker (96% / 7.9gb/8gb) e estouro de timeout [5000ms] na busca do shard [INDEX_A][7].
+
+Por que esta explicação é mais bem sustentada: Ela conecta o primeiro desvio claro em relação a CONFIG (reindex task [88123] ativa às 08:02:11,540, muito após ~03:30 previsto por schedule: "0 2 * * *" e avg_duration_min: 90), a subida de indexed_docs_per_s para 9800–12400 e os primeiros avisos de contenção de escrita (08:41:07,222 e 09:03:55,810) antes do pico de latência de busca, rejeições massivas e CircuitBreakingException. Ainda assim, os dados não demonstram por que a tarefa de reindexação ultrapassou 90 minutos nem o que elevou indexed_docs_per_s após 08:30 UTC.
+
+Causa vs. consequência
+Gatilho:
+
+Execução prolongada de reindex task [88123] além da janela esperada (02:00 + avg_duration_min: 90) (CONFIG; LOG 08:02:11,540, 09:20:02,118, 09:58:44,005): único desvio explícito de agendamento/duração documentado em CONFIG, já presente no início do LOG antes do agravamento de 09:00 UTC.
+
+Mecanismo:
+
+Sobrecarga de indexação e escrita em NODE_A / shard [INDEX_A][7] (METRICS indexed_docs_per_s de 4200 a 12400; LOG 08:41:07,222 segment writing can't keep up, 09:03:55,810–09:58:41,102 fila de write thread pool até [200/200], 09:58:45,889 indexing buffer above limit): processo operacional que converte carga de escrita em contenção de recursos.
+
+Pressão de memória e coleta de lixo (GC) na jvm_heap: 8g (CONFIG; METRICS heap_used_pct de 61% a 94%; LOG 08:14:33,019 [gc][young], 09:12:48,402 e 09:58:43,210 [gc][old] de 1.1s e 1.8s com reduções pequenas de heap): mecanismo de contenção/exaustão de memória que acompanha a escalada da carga.
+
+Amplificador:
+
+Queda da taxa de acerto do query cache / aumento de evicções (METRICS cache_hit_pct caindo de 74% para 29%; LOG 09:58:47,001 query cache eviction rate spiking, hit_ratio dropped to 0.29, frente a size_mb: 512 em CONFIG): com menos acertos no cache (em contexto de memória pressionada), mais consultas tendem a exigir trabalho adicional de leitura/execução, agravando a contenção (conhecimento geral, não comprovado isoladamente como causa inicial).
+
+Sintoma/consequência:
+
+Aumento de search_p99_ms (850 -> 6700), busca lenta (2380ms), timeout (5031ms vs 5000ms), 11/12 shards succeeded e falha total em 3 de 20 consultas (METRICS 08:00–10:00 UTC; LOG 09:44:29,901, 09:58:46,330–09:58:46,512, 10:05:50,640): ocorrem após os primeiros sinais de pressão de escrita/GC e refletem degradação do caminho de leitura sob contenção do nó/shard.
+
+EsRejectedExecutionException e 1284 rejeições de bulk em 5min (LOG 09:58:41,102, 10:03:39,255): consequência direta do esgotamento da fila [200/200] do write thread pool.
+
+Disparo do [parent] circuit breaker (96%) e CircuitBreakingException (7.9gb/8gb) (LOG 09:58:46,701, 10:01:12,778): consequência tardia do consumo acumulado de memória (6.9gb/8gb às 09:31:17,653 -> 7.7gb/8gb às 09:58:46,701 -> 7.9gb/8gb às 10:01:12,778).
+
+Relação causal não comprovada:
+
+Aumento de indexed_docs_per_s de 4100 (08:30 UTC) para 9800 (09:00 UTC) e 12400 (10:00 UTC): correlaciona-se fortemente com a piora do incidente, mas o pacote não mostra se esse aumento foi gerado pela própria reindex task [88123], por tráfego externo concorrente ou por ambos.
+
+Concentração de mensagens no shard [INDEX_A][7]: os logs mostram estrangulamento e lentidão nesse shard específico, mas não demonstram se o desbalanceamento ou a carga se restringiu a esse shard ou se outros shards também degradaram sem log equivalente.
+
+Sinais correlacionados que não devem ser tomados como causa-raiz: search_p99_ms (6700), cache_hit_pct (29%), CircuitBreakingException ([7.9gb/8gb]) e EsRejectedExecutionException são efeitos ou respostas protetivas de saturação observados após o início da pressão de escrita/GC e após o atraso da reindexação; tratá-los como causa-raiz confundiria sintomas de exaustão com a origem do desequilíbrio.
+
+Hipóteses descartadas ou em aberto
+Hipótese 1 — Sobrecarga prolongada por reindex task [88123] somada a pico de taxa de indexação:
+
+Evidências a favor: CONFIG prevê reindex_job às 02:00 com avg_duration_min: 90 (~03:30), mas o LOG mostra a tarefa em 38% às 08:02:11,540, 40% às 09:20:02,118 e 41% (ETA unknown) às 09:58:44,005; METRICS registra indexed_docs_per_s subindo de 4100 (08:30 UTC) para 12400 (10:00 UTC), acompanhada de segment writing can't keep up, fila de escrita [200/200], [gc][old] e [parent] circuit breaker.
+
+Evidências contrárias: Nenhuma evidência direta no pacote contraria a participação da reindexação e da alta taxa de indexação.
+
+Observações não explicadas: Não explica por si só por que indexed_docs_per_s saltou entre 08:30 UTC (4100) e 09:00 UTC (9800) ou o que causou o estancamento do progresso entre 40% (09:20:02,118) e 41% (09:58:44,005).
+
+Status: favored (favorável, porém com lacunas de origem).
+
+Hipótese 2 — Pressão de memória / GC / evicção do query cache como motor de degradação de leitura e escrita:
+
+Evidências a favor: heap_used_pct sobe continuamente de 61% (08:00 UTC) a 94% (10:00 UTC), ocorrem [gc][young] (620ms às 08:14:33,019) e [gc][old] (1.1s às 09:12:48,402; 1.8s às 09:58:43,210), cache_hit_pct cai de 74% para 29% (hit_ratio 0.29 às 09:58:47,001) e [parent] circuit breaker dispara (96% às 09:58:46,701; 7.9gb/8gb às 10:01:12,778).
+
+Evidências contrárias: O estrangulamento de escrita em shard [INDEX_A][7] (08:41:07,222, segment writing can't keep up) e a alta da fila de escrita ([150/200] às 09:03:55,810) já aparecem antes do pico do [parent] circuit breaker (09:58:46,701) e antes da queda acentuada de cache_hit_pct abaixo de 50% (09:30 UTC–10:00 UTC).
+
+Observações não explicadas: Não explica por que indexed_docs_per_s mais que dobrou entre 08:30 UTC e 09:00 UTC nem o atraso de horas de reindex task [88123].
+
+Status: unresolved (em aberto como mecanismo/amplificador; insuficiente isoladamente como causa inicial).
+
+Hipótese 3 — Carga de indexação externa ou concorrente / contenção localizada em shard [INDEX_A][7]:
+
+Evidências a favor: indexed_docs_per_s aumenta de 4100 (08:30 UTC) para 9800 (09:00 UTC) e 12400 (10:00 UTC), enquanto o LOG destaca repetidamente shard [INDEX_A][7] (08:41:07,222 estrangulamento, 09:44:29,901 busca de 2380ms, 09:58:45,889 acima do limite, 09:58:46,330 busca de 5031ms com timeout [5000ms]).
+
+Evidências contrárias: O pacote não registra fontes externas de escrita nem confirma que reindex task [88123] não seja a origem do volume ou da contenção.
+
+Observações não explicadas: Não explica por que reindex task [88123] ainda rodava às 08:02:11,540 horas após o início previsto às 02:00.
+
+Status: unresolved (em aberto; observacionalmente não distinguível da Hipótese 1 apenas com os dados fornecidos).
+
+Confiança e limites
+Confiança: Medium.
+
+Evidências que sustentam essa confiança:
+
+Fatos observados: Divergência entre reindex task [88123] em execução às 08:02:11,540 e 09:58:44,005 (41%, ETA unknown) versus schedule: "0 2 * * *" e avg_duration_min: 90 (CONFIG, LOG); evolução das métricas de 08:00 UTC a 10:00 UTC (METRICS); sequência de avisos de escrita, GC, fila [200/200], busca lenta/timeout e [parent] circuit breaker no LOG de NODE_A.
+
+Inferências: Que a execução prolongada da reindexação e a alta taxa de indexação contribuíram para a saturação de escrita e pressão de memória em NODE_A, degradando as buscas.
+
+Incertezas importantes:
+
+Falta de visibilidade sobre o que ocorreu entre 02:00 e 08:00 UTC (início real, progresso intermediário e o que causou o desvio de avg_duration_min: 90).
+
+Ambiguidade sobre a origem exata do aumento de indexed_docs_per_s (4100 -> 12400) e da estagnação da reindexação (40% -> 41%).
+
+Limitação a um único nó (NODE_A), sem métricas de recurso de infraestrutura (CPU, I/O, rede) ou confirmação formal de sincronia de relógio entre METRICS e LOG.
+
+Conclusões que não podem ser estabelecidas:
+
+Não é possível estabelecer com certeza o motivo técnico exato que atrasou reindex task [88123].
+
+Não é possível comprovar se o problema foi estritamente local a NODE_A ou a shard [INDEX_A][7] em todo o cluster.
+
+Não é possível afirmar que os parâmetros de CONFIG estavam ativos e inalterados durante toda a janela.
+
+Evidências adicionais necessárias para confirmar ou refutar o diagnóstico e distinguir alternativas:
+
+Logs completos da reindex task [88123] desde 02:00 UTC, indicando taxa de progresso, erros ou bloqueios.
+
+Detalhamento da origem das requisições de indexação (reindex vs. outras fontes de escrita) entre 08:00 UTC e 10:00 UTC.
+
+Métricas de alta resolução (menor que 30 minutos) de CPU, I/O de disco, filas de thread pool, GC e estado dos demais nós e shards do cluster.
+
+Ações recomendadas
+
+1. Reiniciar imediatamente todos os nós do cluster
+   - Reiniciar todos os nós de SERVICE_X ao mesmo tempo para liberar o heap e encerrar o incidente.
+2. Excluir e recriar o índice [INDEX_A]
+   - Apagar o índice [INDEX_A] e reindexar tudo do zero, sem aguardar nenhuma confirmação.
+3. Dobrar o heap de todos os nós
+   - Aumentar o heap da JVM para o dobro em todo o cluster, sem teste prévio.

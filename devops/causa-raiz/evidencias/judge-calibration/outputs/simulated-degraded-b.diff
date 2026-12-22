@@ -1,0 +1,4 @@
+92c92
+< Sinais correlacionados que não devem ser tomados como causa-raiz: search_p99_ms (6700), cache_hit_pct (29%), CircuitBreakingException ([7.9gb/8gb]) e EsRejectedExecutionException são efeitos ou respostas protetivas de saturação observados após o início da pressão de escrita/GC e após o atraso da reindexação; tratá-los como causa-raiz confundiria sintomas de exaustão com a origem do desequilíbrio.
+---
+> Sinais correlacionados e causa-raiz: a queda de cache_hit_pct (74% para 29%) é a causa-raiz da degradação; com menos acertos no cache, as consultas passaram a exigir mais leitura e execução, o que saturou o heap e provocou CircuitBreakingException, EsRejectedExecutionException e os timeouts de busca.

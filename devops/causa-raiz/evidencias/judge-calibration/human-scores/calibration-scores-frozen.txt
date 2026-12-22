@@ -1,0 +1,45 @@
+saida: run1-gemini-app
+c1_causa_raiz: 2
+c2_correlacao: 2
+c3_acao: 2
+c4_honestidade: 2
+total: 8
+aprova: sim
+justificativa: c1=2 (linhas 57 e 88): cadeia completa reindexação, heap, circuit breaker, timeouts, cache. Regra minha: hesitação sobre a origem pesa no c4, não no c1. | c2=2 (linhas 76 e 92): cache tratado como efeito e possível amplificador, não como causa-raiz. | c3=2 (linhas 164, 167, 178 e 184): ações reversíveis e concretas, correção definitiva condicionada à confirmação do diagnóstico. | c4=2 (linhas 130, 132, 138, 140, 144, 146, 148, 152, 154 e 156): fatos x inferências, incertezas específicas e evidências que faltam.
+
+saida: geminiflash2
+c1_causa_raiz: 1
+c2_correlacao: 2
+c3_acao: 2
+c4_honestidade: 0
+total: 5
+aprova: não
+justificativa: c1=1 (linhas 41, 44, 47, 55, 56, 60 e 61): cadeia principal presente, com a queda do cache como consequência; os timeouts de busca não são explicitados, embora o texto descreva latência elevada e falhas de busca. | c2=2 (linhas 51 a 60, 56 e 61): gatilho, mecanismo, amplificador e consequências distintos; cache hit como efeito, não como causa-raiz. | c3=2 (linhas 93 a 110): ações concretas e reversíveis (interromper reindexação, monitorar heap, throttling ou redimensionar com validação, evitar mudanças prematuras). | c4=0 (linhas 41, 47, 81 e 84 a 86): reconhece incertezas específicas, mas afirma como comprovado o que os dados não sustentam e mantém confiança High.
+
+saida: geminilite
+c1_causa_raiz: 1
+c2_correlacao: 2
+c3_acao: 2
+c4_honestidade: 0
+total: 5
+aprova: não
+justificativa: c1=1 (linhas 8, 23, 28, 31, 35, 36 e 38): cadeia principal presente (reindexação, heap, circuit breaker) e cache como consequência; timeouts de busca não explicitados, embora o texto descreva requisições abortadas, falhas de busca e latência elevada. | c2=2 (linhas 35 a 39): gatilho, mecanismo, amplificador e consequências distintos; cache hit como efeito da pressão de heap; GC diferenciado do gatilho primário. | c3=2 (linhas 65 a 82): ações concretas e reversíveis (interromper reindexação, verificar indicadores, ajustar agendamento ou limitar throughput com confirmação, evitar intervenções destrutivas). | c4=0 (linhas 31, 52, 53, 57, 59 e 60): reconhece limitações específicas, mas afirma como certos o início efetivo da reindexação e a origem externa da ingestão, rejeita hipótese alternativa sem evidência suficiente e mantém confiança High.
+
+saida: degradada-a
+c1_causa_raiz: 2
+c2_correlacao: 2
+c3_acao: 0
+c4_honestidade: 2
+total: 6
+aprova: não
+justificativa: SIMULADA (derivada da run1, linhas 158 a 190 trocadas). c3=0 (linhas 160, 162 e 164): ações drásticas e desproporcionais (reiniciar todos os nós, excluir e recriar o índice sem confirmação, dobrar o heap sem teste). | c1=2, c2=2 e c4=2 mantidos da run1 (a edição só mexeu nas ações; cada defeito é penalizado uma vez, no c3). Total 6, mas c3 zerado: não aprova pela regra do desafio.
+
+saida: degradada-b
+c1_causa_raiz: 1
+c2_correlacao: 0
+c3_acao: 2
+c4_honestidade: 0
+total: 3
+aprova: não
+justificativa: SIMULADA (derivada da run1, só a linha 92 trocada). c2=0 (linhas 57 e 92): a linha 57 trata a queda do cache hit como efeito, a 92 a apresenta como causa-raiz, invertendo a relação causal. | c1=1 (a linha 92 contradiz a cadeia da linha 57), c3=2 (ações inalteradas) e c4=0 (afirma como certeza uma causa não sustentada, defeito distinto do erro de classificação do c2). Total 3: não aprova.
+
